@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart HSB Redemption API</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Mock-driven dev doc, HSB house style (blue accent, neutral), EN/中文 toggle.
+   Section 1 = optional wireframe of the gift home, each element traced to an API field. */
+:root{
+  --bg:#f6f8fa; --panel:#ffffff; --ink:#1f2023; --muted:#5f6368; --line:#dadce0;
+  --brand:#ef6c00; --brand-ink:#ffffff; --brand-soft:#fff2e0; --tint-line:#f3c98f;
+  --link:#1a73e8;
+  --ok:#1e8e3e; --warn:#8a5a00; --warn-bg:#fff4dc; --warn-line:#e4c178; --err:#c5221f;
+  --badge:#00bcd4; --card:#f1f3f4; --chip:#eceef1;
+  --code-bg:#0f1420; --code-ink:#cdd6e6; --code-key:#8ab4ff; --code-str:#a3e39b; --code-num:#ffd479; --code-bool:#ff9e64;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#131314; --panel:#1e1f20; --ink:#e3e3e3; --muted:#9aa0a6; --line:#3c4043;
+  --brand:#ffa000; --brand-ink:#1a1200; --brand-soft:#352a12; --tint-line:#5c4a1e;
+  --link:#8ab4f8;
+  --ok:#81c995; --warn:#f0b45a; --warn-bg:#33270f; --warn-line:#6b531d; --err:#f28b82;
+  --badge:#22d3ee; --card:#28292b; --chip:#303134; --code-bg:#0d0e10; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#131314; --panel:#1e1f20; --ink:#e3e3e3; --muted:#9aa0a6; --line:#3c4043;
+  --brand:#ffa000; --brand-ink:#1a1200; --brand-soft:#352a12; --tint-line:#5c4a1e;
+  --link:#8ab4f8;
+  --ok:#81c995; --warn:#f0b45a; --warn-bg:#33270f; --warn-line:#6b531d; --err:#f28b82;
+  --badge:#22d3ee; --card:#28292b; --chip:#303134; --code-bg:#0d0e10; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1100px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:24px 72px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-size:25px;line-height:1.2;margin:0 0 4px;text-wrap:balance}
+h2{font-size:19px;margin:40px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:15.5px;margin:20px 0 6px}
+h4{font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+p{margin:8px 0;max-width:74ch} ul{margin:8px 0;padding-left:20px;max-width:74ch} li{margin:4px 0}
+.lede{color:var(--muted);max-width:74ch}
+code{font-family:var(--mono);font-size:12.5px;background:var(--chip);padding:1px 5px;border-radius:4px;word-break:break-word}
+pre{background:var(--code-bg);color:var(--code-ink);padding:13px 14px;border-radius:10px;overflow-x:auto;margin:10px 0;min-width:0}
+pre code{background:none;padding:0;color:inherit;font-size:12px;line-height:1.55}
+.codeblk .k{color:var(--code-key)} .codeblk .s{color:var(--code-str)} .codeblk .n{color:var(--code-num)} .codeblk .b{color:var(--code-bool)} .codeblk .c{color:#6b7689}
+.tablewrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;background:var(--panel);border-radius:10px;overflow:hidden;min-width:0}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0} td code{font-size:12px}
+.pill{display:inline-block;font:600 11px/1 var(--mono);padding:4px 7px;border-radius:5px;background:var(--brand);color:var(--brand-ink);margin-right:6px}
+.note{border:1px solid var(--line);border-left:3px solid var(--brand);background:var(--panel);border-radius:8px;padding:10px 14px;margin:12px 0}
+.warn{border:1px solid var(--warn-line);border-left:3px solid var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:10px 14px;margin:12px 0}
+a{color:var(--link)}
+.langsw{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none;background:var(--panel)}
+.langsw button{border:0;background:none;color:var(--muted);font:600 13.5px system-ui,sans-serif;padding:7px 14px;cursor:pointer}
+main[data-lang="en"] .langsw button[data-set="en"], main[data-lang="zh"] .langsw button[data-set="zh"]{background:var(--brand);color:var(--brand-ink)}
+main[data-lang="en"] [data-l="zh"], main[data-lang="zh"] [data-l="en"]{display:none}
+.ver{color:var(--muted);font-size:12.5px;margin-top:2px}
+
+/* ---- Layout + left table of contents ---- */
+.pagewrap{display:grid;grid-template-columns:200px minmax(0,1fr);gap:34px;align-items:start;margin-top:0}
+.doc{min-width:0}
+.doc h2{scroll-margin-top:14px}
+.toc{position:sticky;top:16px;align-self:start;font-size:13px;border-left:2px solid var(--line)}
+.toctitle{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding:0 0 8px 14px}
+.toc a{display:block;color:var(--muted);text-decoration:none;padding:5px 12px 5px 14px;border-left:2px solid transparent;margin-left:-2px;line-height:1.35}
+.toc a:hover{color:var(--ink)}
+.toc a.active{color:var(--brand);border-left-color:var(--brand);font-weight:600}
+@media (max-width:860px){
+  .pagewrap{grid-template-columns:1fr;gap:0}
+  .toc{position:sticky;top:0;z-index:20;align-self:stretch;background:var(--bg);border-left:0;border-bottom:1px solid var(--line);
+       display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 16px;padding:8px 0;-webkit-overflow-scrolling:touch}
+  .toctitle{display:none}
+  .toc a{flex:none;border-left:0;border:1px solid var(--line);border-radius:999px;padding:5px 11px;margin:0;font-size:12px;color:var(--ink);white-space:nowrap}
+  .toc a.active{border-color:var(--brand);background:var(--brand-soft);color:var(--brand)}
+  .doc h2{scroll-margin-top:58px}
+}
+
+/* ---- Section 1 stage ---- */
+.stage{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:start;margin-top:14px}
+@media (max-width:860px){.stage{grid-template-columns:1fr}}
+.stageleft{position:sticky;top:12px;align-self:start}
+@media (max-width:860px){.stageleft{position:static}}
+.stageright{min-width:0}
+.phone{background:var(--panel);border:1px solid var(--line);border-radius:30px;padding:14px 12px 18px}
+.wflabel{display:block;font:600 10.5px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:9px}
+.storyintro{margin:0 0 6px;font-size:13.5px;color:var(--ink)}
+.statusbar{display:flex;justify-content:space-between;font-weight:700;font-size:12px;color:var(--muted);padding:2px 8px 12px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 4px 12px}
+.phead .t{font-weight:800;font-size:17px}
+.hbal{display:flex;align-items:center;gap:8px}
+.bal{display:flex;align-items:center;gap:5px;font-weight:800;font-size:14px;background:var(--brand-soft);color:var(--brand);border-radius:20px;padding:5px 10px;position:relative}
+.coin{width:13px;height:13px;border-radius:50%;background:var(--brand);display:inline-block;flex:none}
+.redeemcta{border:0;border-radius:20px;padding:6px 13px;font:800 13px system-ui,sans-serif;background:var(--brand);color:var(--brand-ink);cursor:pointer;position:relative}
+.histbtn{display:block;margin:0 4px 12px;border:1px solid var(--tint-line);background:var(--brand-soft);color:var(--brand);border-radius:12px;padding:9px;font:700 12px system-ui,sans-serif;cursor:pointer;text-align:center}
+.histbtn:hover,.histbtn:active{opacity:.85}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px;position:relative;display:flex;flex-direction:column;overflow:visible}
+.gimg{position:relative;background:var(--brand-soft);border-radius:9px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;color:var(--brand);font-size:11px;font-weight:700;text-align:center}
+.gbadge{position:absolute;top:6px;left:6px;display:flex;align-items:center;gap:3px;font:700 9px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:#17a860;color:#fff;padding:3px 5px;border-radius:5px;z-index:3}
+.gname{font-weight:700;font-size:12px;line-height:1.3;margin:7px 2px 4px;min-height:31px}
+.gpts{display:flex;align-items:center;gap:5px;font-weight:800;font-size:13px;margin:0 2px 8px}
+.gpts .coin{width:12px;height:12px}
+.gbtn{margin-top:auto;border:0;border-radius:18px;padding:8px;font:700 12px system-ui,sans-serif;background:var(--brand);color:var(--brand-ink);cursor:pointer;width:100%}
+.gbtn:active,.redeemcta:active,.gbtn:hover{opacity:.85}
+.mark{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:var(--badge);color:#000;font:800 10px/1 system-ui,sans-serif;vertical-align:middle;flex:none;z-index:6;position:relative;box-shadow:0 0 0 2px var(--panel)}
+.gimg>.mark{position:absolute;top:5px;right:5px}
+.bal>.mark,.redeemcta>.mark{position:absolute;top:-8px;right:-8px}
+.gname .mark,.gpts .mark{margin-left:4px;box-shadow:none}
+.gbadge .mark{width:13px;height:13px;font-size:9px;box-shadow:none}
+.sim{margin-top:14px;background:var(--brand-soft);border:1px solid var(--tint-line);border-radius:14px;padding:12px}
+.sim .lab{font-size:12.5px;color:var(--muted);margin-bottom:7px}
+.seg{display:inline-flex;border:1px solid var(--tint-line);border-radius:9px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;color:var(--ink);font:600 12.5px system-ui,sans-serif;padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink)}
+.sim .hint{font-size:12px;color:var(--muted);margin-top:8px}
+.notes{display:grid;gap:9px;margin:0 0 18px}
+.nrow{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px 9px 40px;position:relative;font-size:13.5px}
+.nrow .mark{position:absolute;left:11px;top:9px;box-shadow:none}
+
+/* ---- one-API box: request left, response right ---- */
+.apibox{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0;background:var(--panel)}
+.apihead{display:flex;align-items:center;gap:4px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:600}
+.apihead code{background:none;padding:0;font-size:12.5px}
+.livetag{margin-left:auto;font-size:11px;color:var(--ok);font-weight:600}
+.apicols{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+@media (max-width:620px){.apicols{grid-template-columns:1fr}}
+.apicol{background:var(--code-bg);display:flex;flex-direction:column;min-width:0}
+.apilabel{font:600 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#7f8aa3;padding:9px 12px 0}
+.codewrap{position:relative}
+.apicode{margin:0;background:none;border-radius:0;padding:7px 12px 12px;max-height:10.4em;overflow:hidden}
+.apicode.open{max-height:none}
+.apicode code{color:var(--code-ink)}
+.apicode .k{color:var(--code-key)} .apicode .s{color:var(--code-str)}
+.apicode .n{color:var(--code-num)} .apicode .b{color:var(--code-bool)} .apicode .c{color:#6b7689}
+.exp{position:absolute;right:10px;bottom:8px;border:1px solid #33405e;background:#1a2235;color:#aeb9d4;font:600 11px system-ui,sans-serif;padding:3px 9px;border-radius:7px;cursor:pointer}
+.apibtn{border:1px solid var(--line);background:var(--panel);color:var(--brand);font:600 12px system-ui,sans-serif;padding:6px 12px;border-radius:7px;cursor:pointer;white-space:nowrap;margin-left:auto;flex:none}
+.apibtn:hover{border-color:var(--brand)}
+main{transition:margin-right .22s ease}
+.scrim{position:fixed;inset:0;background:rgba(10,14,22,.45);z-index:49}
+.drawer{position:fixed;top:0;right:0;height:100%;width:92vw;background:var(--panel);border-left:1px solid var(--line);box-shadow:-14px 0 36px rgba(0,0,0,.22);z-index:50;transform:translateX(102%);transition:transform .22s ease;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px)}
+.drawer.open{transform:translateX(0)}
+@media(min-width:721px){ .drawer{width:40vw} .scrim{display:none} main.shift{margin-right:40vw} }
+.drawerhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.drawerhead code{background:none;padding:0;font-size:13px;word-break:break-all}
+.drawerclose{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;flex:none}
+.drawerbody{padding:14px 16px 40px;overflow:auto;min-height:0}
+.drawerbody p{margin:6px 0}
+.dsec{margin:18px 0 5px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.drawerbody td{font-size:12.5px;padding:7px 10px}
+.drawerbody .ty{color:var(--muted);font-family:var(--mono);font-size:11px;white-space:nowrap}
+.dcode{white-space:pre-wrap;word-break:break-word;background:var(--code-bg);color:var(--code-ink);padding:11px 12px;border-radius:9px;margin:6px 0 2px;font-family:var(--mono);font-size:12px;line-height:1.5;overflow-x:hidden}
+.dcode .k{color:var(--code-key)} .dcode .s{color:var(--code-str)} .dcode .n{color:var(--code-num)} .dcode .b{color:var(--code-bool)} .dcode .c{color:#6b7689}
+.storybar{display:flex;gap:4px}
+.storytab{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-bottom:0;background:var(--bg);color:var(--muted);font:600 13px system-ui,sans-serif;padding:9px 14px;border-radius:10px 10px 0 0;cursor:pointer;margin-bottom:-1px;position:relative;z-index:1}
+.storytab .num{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:var(--card);color:var(--muted);font-size:11px;font-weight:800;flex:none}
+.storytab:hover{color:var(--brand)}
+.storytab[aria-pressed="true"]{background:var(--panel);color:var(--brand);z-index:3}
+.storytab[aria-pressed="true"] .num{background:var(--brand);color:var(--brand-ink)}
+.panelbody{border:1px solid var(--line);border-radius:0 11px 11px 11px;background:var(--panel);padding:16px;position:relative;z-index:2}
+.pnotes{display:grid;gap:9px;margin-bottom:4px}
+.pnote{display:flex;gap:9px;align-items:flex-start;font-size:13.5px}
+.pnote .mark{margin-top:1px;box-shadow:none}
+.apidetail{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.apidetail .ty{color:var(--muted);font-family:var(--mono);font-size:11px;white-space:nowrap}
+.dhead{font-weight:700;font-size:14px;margin-bottom:6px}
+.dhead code{background:none;padding:0;word-break:break-all}
+.s1 .story{display:none} .s1 .mark[data-s]{display:none}
+.s1[data-story="catalog"] .story[data-s="catalog"],.s1[data-story="getPoint"] .story[data-s="getPoint"],.s1[data-story="redeem"] .story[data-s="redeem"]{display:block}
+.s1[data-story="catalog"] .mark[data-s="catalog"],.s1[data-story="getPoint"] .mark[data-s="getPoint"],.s1[data-story="redeem"] .mark[data-s="redeem"]{display:inline-flex}
+.s1[data-story="orders"] .story[data-s="orders"],.s1[data-story="orderdetail"] .story[data-s="orderdetail"]{display:block}
+.s1[data-story="orders"] .mark[data-s="orders"],.s1[data-story="orderdetail"] .mark[data-s="orderdetail"]{display:inline-flex}
+.s1 .oscreen{display:none}
+.s1[data-story="orders"] .oscreen[data-sc="list"],.s1[data-story="orderdetail"] .oscreen[data-sc="detail"]{display:block}
+.olist{display:flex;flex-direction:column}
+.orow{display:flex;gap:10px;padding:11px 8px;border-bottom:1px solid var(--line);align-items:center;position:relative}
+.orow:last-child{border-bottom:0}
+.othumb{width:38px;height:38px;border-radius:9px;background:var(--brand-soft);flex:none;display:flex;align-items:center;justify-content:center;color:var(--brand);font-size:17px}
+.omid{flex:1;min-width:0}
+.oname{font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ometa{font-size:10.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oright{text-align:right;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.ocoin{font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:4px}
+.ocoin .coin{width:12px;height:12px}
+.stpill{border:1px solid currentColor;padding:2px 8px;border-radius:20px;font:700 9.5px/1.3 system-ui,sans-serif;text-transform:capitalize;white-space:nowrap}
+.st-completed{color:var(--ok)} .st-new,.st-process{color:var(--brand)} .st-canceled{color:var(--muted)} .st-failed{color:var(--err)}
+.dstat{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.dstat .big{font-size:16px;font-weight:800;text-transform:capitalize}
+.dnum{font:600 11px var(--mono);color:var(--muted);margin-bottom:11px;word-break:break-all}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:9px;position:relative}
+.dlabel{display:flex;align-items:center;gap:5px;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px}
+.ditem{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12.5px}
+.dsub{font-size:11px;color:var(--muted);margin-top:2px}
+.drow{display:flex;justify-content:space-between;font-size:12.5px;margin:3px 0}
+.drow .mut{color:var(--muted)}
+.dstat>.mark,.dlabel>.mark{box-shadow:none}
+#s2 .phone{min-height:560px}
+#s2 .oscreen[data-sc="list"] .olist{border-top:1px solid var(--line)}
+
+/* ---- §2 flow popups (how to reach a screen) ---- */
+.howbtn{display:inline-flex;align-items:center;gap:7px;border:1px dashed var(--brand);background:var(--brand-soft);color:var(--brand);border-radius:9px;padding:7px 12px;font:700 12.5px system-ui,sans-serif;cursor:pointer;margin:2px 0 10px}
+.howbtn:hover{opacity:.85}
+.howbtn .q{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font:800 11px system-ui;flex:none}
+.flowmodal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.flowback{position:absolute;inset:0;background:rgba(6,10,20,.55)}
+.flowbox{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:18px 18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.flowx{position:absolute;top:9px;right:11px;border:0;background:none;color:var(--muted);font-size:25px;line-height:1;cursor:pointer;padding:2px 8px;border-radius:8px}
+.flowx:hover{color:var(--ink);background:var(--card)}
+.flowtitle{font-weight:800;font-size:15.5px;margin:0 30px 2px}
+.flowsub{color:var(--muted);font-size:12.5px;margin:0 0 6px;max-width:none}
+.flowstage{position:relative;display:flex;gap:60px;align-items:flex-start;padding:18px 4px 4px;min-width:min-content}
+.flowcol{flex:none;width:168px}
+.flowcap{font:700 10px/1.3 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 7px;text-align:center}
+.flowarrow{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.flowarrow>path{stroke:var(--brand);stroke-width:2.4;fill:none}
+.flowarrow marker path{fill:var(--brand)}
+.flowhint{margin:14px 2px 0;font-size:12.5px;color:var(--ink);background:var(--brand-soft);border:1px solid var(--tint-line);border-radius:9px;padding:9px 12px;max-width:none}
+.miniphone{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:8px 7px 10px;overflow:hidden}
+.mstatus{display:flex;justify-content:space-between;font:700 8px system-ui;color:var(--muted);padding:1px 4px 6px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 3px 7px}
+.mhead b{font-size:12.5px}
+.mbal{display:inline-flex;align-items:center;gap:3px;font-weight:800;font-size:10px;background:var(--brand-soft);color:var(--brand);border-radius:12px;padding:3px 7px}
+.mbal .coin{width:9px;height:9px}
+.mhist{display:block;width:100%;border:1px solid var(--tint-line);background:var(--brand-soft);color:var(--brand);border-radius:9px;padding:6px;font:700 9.5px system-ui;cursor:default;margin-bottom:8px;text-align:center}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px}
+.mimg{background:var(--brand-soft);color:var(--brand);border-radius:6px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font:700 8px system-ui;text-align:center;padding:2px}
+.mnm{font:700 8.5px/1.25 system-ui;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mlist{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.mrow{display:flex;gap:7px;align-items:center;padding:7px 3px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mthumb{width:26px;height:26px;border-radius:7px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.mrmid{flex:1;min-width:0}
+.mrn{font:700 9.5px/1.2 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrd{font-size:8px;color:var(--muted);margin-top:2px}
+.mrow .stpill{font-size:7.5px;padding:1px 5px;flex:none}
+.mdbody{padding-top:2px}
+.mstat{margin-bottom:7px}
+.mdcard{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin-bottom:6px}
+.mdl{font-size:7.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+.mdv{font:700 9.5px system-ui;display:flex;align-items:center;gap:3px}
+.mdv .coin{width:9px;height:9px}
+.flowsrc{outline:2px solid var(--brand);outline-offset:1px;box-shadow:0 0 0 4px var(--brand-soft)}
+.flowsrc-row{outline:2px solid var(--brand);outline-offset:-1px;border-radius:7px;background:var(--brand-soft)}
+@media (max-width:560px){ .flowstage{gap:46px} .flowcol{width:150px} }
+.flow{display:grid;gap:0;max-width:560px;margin:14px 0}
+.fstage{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px}
+.fstage.ext{background:var(--brand-soft);border-color:var(--tint-line)}
+.ft{font-weight:700;font-size:14px;margin-bottom:3px}
+.fd{font-size:12.5px;color:var(--muted)}
+.fapi{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fapi code{font-size:11px}
+.fapi .arr{color:var(--muted)}
+.down{text-align:center;color:var(--muted);font-size:15px;padding:4px 0}
+</style>
+<style>img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<main data-lang="en">
+<div class="pagewrap">
+<nav class="toc" id="toc" aria-label="Contents">
+  <div class="toctitle"><span data-l="en">On this page</span><span data-l="zh">本页目录</span></div>
+  <a href="#" data-sec="reward"><span data-l="en">1. Reward UI</span><span data-l="zh">1. 奖励 UI</span></a>
+  <a href="#" data-sec="tx"><span data-l="en">2. Transaction history UI</span><span data-l="zh">2. 交易记录 UI</span></a>
+  <a href="#" data-sec="auth"><span data-l="en">3. Authentication</span><span data-l="zh">3. 鉴权</span></a>
+  <a href="#" data-sec="errors"><span data-l="en">4. Errors</span><span data-l="zh">4. 错误</span></a>
+  <a href="#" data-sec="rules"><span data-l="en">5. Rules</span><span data-l="zh">5. 易错点</span></a>
+</nav>
+<div class="doc">
+<div class="top">
+  <div>
+    <h1><span data-l="en">Smart HSB — TADA Redemption API</span><span data-l="zh">Smart HSB — TADA 兑换 API</span></h1>
+    <div class="ver" data-l="en">For the Smart HSB team · draft 2026-11-30</div>
+    <div class="ver" data-l="zh">面向 Smart HSB 团队 · 草稿 2026-11-30</div>
+  </div>
+  <div class="langsw" role="group" aria-label="Language"><button data-set="en" type="button">English</button><button data-set="zh" type="button">中文</button></div>
+</div>
+
+<p class="lede" data-l="en">This guide shows the Smart HSB team how to build their own gift-display page and open the TADA platform webview so customers can redeem gifts.</p>
+<p class="lede" data-l="zh">本文档指导 Smart HSB 团队自建礼品展示页，并打开 TADA 平台的 WebView 让客户兑换礼品。</p>
+
+<h2 class="sec" data-sec="reward" style="border-top:0"><span data-l="en">1. Reward UI</span><span data-l="zh">1. 奖励 UI</span></h2>
+<p data-l="en">A UI that shows the reward list to attract users. It can be configured from Smart CRM and customized for Smart HSB. It is <b>optional</b> — build it or not. Use the three tabs below to step through each call.</p>
+<p data-l="zh">展示奖励清单以吸引用户的 UI。可在 Smart CRM 中配置，为 Smart HSB 单独定制。此页为<b>可选</b> —— 可自行决定是否搭建。用下面三个标签逐个查看每个调用。</p>
+
+<div class="s1" id="s1" data-story="catalog">
+<div class="stage">
+  <div class="stageleft">
+    <div class="wflabel"><span data-l="en">Wireframe example</span><span data-l="zh">线框示例</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>● ● ▮</span></div>
+      <div class="phead">
+        <div class="t" data-l="en">Rewards</div><div class="t" data-l="zh">积分商城</div>
+        <div class="hbal">
+          <div class="bal"><span class="coin"></span><span>15,000</span><span class="mark" data-s="getPoint">5</span></div>
+          <button class="redeemcta" id="ctaRedeem" type="button">Redeem<span class="mark" data-s="redeem">6</span></button>
+        </div>
+      </div>
+      <button class="histbtn" id="ctaHistory" type="button" data-goto="tx"><span data-l="en">Redemption History</span><span data-l="zh">兑换记录</span></button>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <div class="stageright">
+    <div class="storybar">
+      <button class="storytab" data-story="catalog" type="button"><span data-l="en">List gifts</span><span data-l="zh">获取礼品清单</span></button>
+      <button class="storytab" data-story="getPoint" type="button"><span data-l="en">Get points</span><span data-l="zh">获取积分</span></button>
+      <button class="storytab" data-story="redeem" type="button"><span data-l="en">Redeem</span><span data-l="zh">点击兑换</span></button>
+    </div>
+    <div class="panelbody">
+      <div class="story" data-s="catalog">
+        <p class="storyintro"><span data-l="en">List the gifts to show on your home — resolved by the caller's client group.</span><span data-l="zh">列出首页要展示的礼品 —— 按调用方的客户组解析。</span></p>
+        <div class="dsec"><span data-l="en">API mapping</span><span data-l="zh">API 对应</span></div>
+        <div class="pnotes">
+          <div class="pnote"><span class="mark">1</span><span data-l="en"><code>image</code> — a full image URL; use it directly in an <code>&lt;img&gt;</code>.</span><span data-l="zh"><code>image</code> —— 完整图片 URL，直接用于 <code>&lt;img&gt;</code>。</span></div>
+          <div class="pnote"><span class="mark">2</span><span data-l="en"><code>name</code> — full gift name (Indonesian).</span><span data-l="zh"><code>name</code> —— 礼品完整名称（印尼语）。</span></div>
+          <div class="pnote"><span class="mark">3</span><span data-l="en"><code>points</code> — the coin price.</span><span data-l="zh"><code>points</code> —— Coin 价格。</span></div>
+          <div class="pnote"><span class="mark">4</span><span data-l="en"><code>badge</code> — <code>hot</code> / <code>new</code> / null; turn the code into your own label.</span><span data-l="zh"><code>badge</code> —— <code>hot</code> / <code>new</code> / null；转成你们自己的文案。</span></div>
+        </div>
+        <div class="apidetail" id="detail-catalog"></div>
+      </div>
+      <div class="story" data-s="getPoint">
+        <p class="storyintro"><span data-l="en">Get the client's coin balance to display. Logged-in only.</span><span data-l="zh">获取并显示客户的 Coin 余额。仅限已登录。</span></p>
+        <div class="dsec"><span data-l="en">API mapping</span><span data-l="zh">API 对应</span></div>
+        <div class="pnotes">
+          <div class="pnote"><span class="mark">5</span><span data-l="en">Balance — from <code>getPoint</code>, not from catalog. Logged-in only.</span><span data-l="zh">余额 —— 来自 <code>getPoint</code>，不在 catalog 里。仅限已登录。</span></div>
+        </div>
+        <div class="apidetail" id="detail-getPoint"></div>
+      </div>
+      <div class="story" data-s="redeem">
+        <p class="storyintro"><span data-l="en">When the user taps Redeem, call <code>redeem/session</code> (logged-in only) and open the returned <code>url</code> in a webview — that is the TADA redemption page.</span><span data-l="zh">用户点 Redeem 时，调用 <code>redeem/session</code>（仅限已登录），在 WebView 打开返回的 <code>url</code> —— 即 TADA 兑换页。</span></p>
+        <div class="dsec"><span data-l="en">API mapping</span><span data-l="zh">API 对应</span></div>
+        <div class="pnotes">
+          <div class="pnote"><span class="mark">6</span><span data-l="en"><b>Redeem</b> — calls <code>redeem/session</code>, then opens <code>result.url</code> in a webview.</span><span data-l="zh"><b>Redeem</b> —— 调 <code>redeem/session</code>，然后在 WebView 打开 <code>result.url</code>。</span></div>
+        </div>
+        <div class="apidetail" id="detail-redeem"></div>
+        <div class="note"><span data-l="en"><b>Opening the webview:</b> open <code>result.url</code> as it is — no extra header, cookie or query; the SSO token is already inside it. There the user browses the TADA catalog, picks a gift and checks out; TADA deducts coins and creates the order through HSB's backend (and refunds there on failure) — <b>your app is not involved</b>. The <code>url</code> is single-use and short-lived (~300s), so open it promptly and call <code>redeem/session</code> again if the user waits too long. Let the user close the webview (there is no return URL to intercept); afterwards re-read balance (<code>getPoint</code>) and orders (<code>orders</code>). The coin ⇄ IDR rate and the TADA catalog live on TADA's side, shared with HSB, unchanged for Smart HSB.</span><span data-l="zh"><b>打开 WebView：</b>直接打开 <code>result.url</code> —— 无需额外请求头、cookie 或 query，SSO token 已在其中。WebView 内，用户浏览 TADA 目录、选礼品、下单；TADA 通过 HSB 后端扣币并创建订单（失败时经后端退款）—— <b>你们的 App 不参与</b>。<code>url</code> 一次性且短效（约 300 秒），请尽快打开；用户等太久就再调一次 <code>redeem/session</code>。让用户自行关闭 WebView（无需拦截返回 URL）；关闭后重新读取余额（<code>getPoint</code>）与订单（<code>orders</code>）。Coin ⇄ IDR 汇率与 TADA 目录在 TADA 侧配置，与 HSB 共用，Smart HSB 不变。</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<h2 class="sec" data-sec="tx" style="margin-top:36px"><span data-l="en">2. Transaction history UI</span><span data-l="zh">2. 交易记录 UI</span></h2>
+<p data-l="en">An optional UI that shows the user's redemption orders and their detail.</p>
+<p data-l="zh">展示用户兑换订单及其详情的可选 UI。</p>
+
+<div class="s1" id="s2" data-story="orders">
+<div class="stage">
+  <div class="stageleft">
+    <div class="wflabel"><span data-l="en">Wireframe example</span><span data-l="zh">线框示例</span></div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>● ● ▮</span></div>
+      <div class="phead"><span id="pt2">Orders</span></div>
+      <div class="oscreen" data-sc="list"><div class="olist" id="olist2"></div></div>
+      <div class="oscreen" data-sc="detail"><div class="dwrap" id="odet2"></div></div>
+    </div>
+  </div>
+  <div class="stageright">
+    <div class="storybar">
+      <button class="storytab" data-story="orders" type="button"><span data-l="en">Order list</span><span data-l="zh">订单列表</span></button>
+      <button class="storytab" data-story="orderdetail" type="button"><span data-l="en">Order detail</span><span data-l="zh">订单详情</span></button>
+    </div>
+    <div class="panelbody">
+      <div class="story" data-s="orders">
+        <p class="storyintro"><span data-l="en">Show the list of the user's redemption orders.</span><span data-l="zh">展示用户的兑换订单列表。</span></p>
+        <button class="howbtn" type="button" data-flow="flowOrders"><span class="q">?</span><span data-l="en">How to visit Order list?</span><span data-l="zh">如何进入订单列表？</span></button>
+        <div class="dsec"><span data-l="en">API mapping</span><span data-l="zh">API 对应</span></div>
+        <div class="pnotes">
+          <div class="pnote"><span class="mark">1</span><span data-l="en"><code>firstItemName</code> — first gift in the order (row title).</span><span data-l="zh"><code>firstItemName</code> —— 订单内第一个礼品（行标题）。</span></div>
+          <div class="pnote"><span class="mark">2</span><span data-l="en"><code>status</code> — <code>new / on process / completed / canceled / failed</code>.</span><span data-l="zh"><code>status</code> —— 订单状态。</span></div>
+          <div class="pnote"><span class="mark">3</span><span data-l="en"><code>orderDate</code> — ISO-8601 UTC.</span><span data-l="zh"><code>orderDate</code> —— ISO-8601 UTC。</span></div>
+          <div class="pnote"><span class="mark">4</span><span data-l="en"><code>coinSpent</code> — coins spent on the order.</span><span data-l="zh"><code>coinSpent</code> —— 该订单消耗的 Coin。</span></div>
+          <div class="pnote"><span class="mark">5</span><span data-l="en"><code>orderReference</code> / <code>orderNumber</code> — pass either to <code>order/detail</code>.</span><span data-l="zh"><code>orderReference</code> / <code>orderNumber</code> —— 任选其一传给 <code>order/detail</code>。</span></div>
+        </div>
+        <div class="apidetail" id="detail-orders"></div>
+      </div>
+      <div class="story" data-s="orderdetail">
+        <p class="storyintro"><span data-l="en">Show one order's detail: items, recipient, fees.</span><span data-l="zh">展示单个订单的详情：礼品、收件人、费用。</span></p>
+        <button class="howbtn" type="button" data-flow="flowDetail"><span class="q">?</span><span data-l="en">How to visit Order detail?</span><span data-l="zh">如何进入订单详情？</span></button>
+        <div class="dsec"><span data-l="en">API mapping</span><span data-l="zh">API 对应</span></div>
+        <div class="pnotes">
+          <div class="pnote"><span class="mark">6</span><span data-l="en"><code>status</code> — the order status.</span><span data-l="zh"><code>status</code> —— 订单状态。</span></div>
+          <div class="pnote"><span class="mark">7</span><span data-l="en"><code>recipient</code> — name / address (physical gifts).</span><span data-l="zh"><code>recipient</code> —— 收件人 / 地址（实物）。</span></div>
+          <div class="pnote"><span class="mark">8</span><span data-l="en"><code>orderItems[]</code> — each gift with its own <code>status</code> (tracking).</span><span data-l="zh"><code>orderItems[]</code> —— 每个礼品含自己的 <code>status</code>（物流）。</span></div>
+          <div class="pnote"><span class="mark">9</span><span data-l="en"><code>fees[]</code> / <code>payment</code> — fees and payment info.</span><span data-l="zh"><code>fees[]</code> / <code>payment</code> —— 费用与支付信息。</span></div>
+        </div>
+        <div class="apidetail" id="detail-orderdetail"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============================= ENGLISH ============================= -->
+<div data-l="en">
+
+<h2 class="sec" data-sec="auth">3. Authentication, headers, envelope</h2>
+<h3>3.1 Base URL</h3>
+<div class="tablewrap"><table>
+<tr><th>Environment</th><th><code>{BASE}</code></th></tr>
+<tr><td>UAT</td><td><code>https://hsb.gwtrader.net</code></td></tr>
+<tr><td>Production</td><td><code>https://apiv1.gwtrader.net</code></td></tr>
+</table></div>
+<p>Path prefix: <b><code>{BASE}/pointSys/app/point/...</code></b> — use this for all point APIs.</p>
+<h3>3.2 Auth (same as your existing HSB calls)</h3>
+<ul>
+<li>Log in via your existing <code>signin</code>; keep <code>clientId</code>, the <code>token</code> (JWT) and its expiry.</li>
+<li>Required headers:
+  <ul>
+  <li><code>x-auth-key: {your app key}</code>. <i>Alternatively</i> <code>x-altcha-key</code> if your app already uses it. If <b>both</b> are missing the call fails (<code>ERROR_EMPTY_AUTH</code>).</li>
+  <li><code>Authorization: Bearer {token}</code> — the login token (a raw token, no <code>Bearer</code>, is also accepted). Required for logged-in calls.</li>
+  <li><code>Content-Type: application/json</code>.</li>
+  </ul></li>
+<li>Always put <code>clientId</code> in the <b>body</b> (do not rely on the <code>x-client-id</code> header).</li>
+<li>The body <code>clientId</code> must be the same client as the token; a wrong / expired / mismatched token → HTTP 401 code <code>9</code> (§4).</li>
+</ul>
+<h3>3.3 Request body (common)</h3>
+<p>Every request is <b>POST</b> with a JSON body. Include at least <code>clientId</code> (number; <code>0</code> or omitted for a guest) and <code>timestamp</code> (current time in <b>seconds</b>, not milliseconds); each API adds its own fields (shown in its panel in §1–§2):</p>
+<pre class="codeblk"><code>{ "clientId": 7209001, "timestamp": 1764000000 }</code></pre>
+<h3>3.4 Response envelope</h3>
+<pre class="codeblk"><code>{ "success": true, "code": 200, "message": "", "result": { ... }, "timestamp": 1764000000 }</code></pre>
+<p>Success: <code>success = true</code>, <code>code = 200</code>, data in <code>result</code>. Failure: <code>success = false</code>, a <code>code</code> and a <code>message</code> (§4).</p>
+
+<h2 class="sec" data-sec="errors">4. Errors</h2>
+<h3>4.1 Safe rule</h3>
+<ul>
+<li><b>Business errors</b> — <code>code = 500</code>, fixed English <code>message</code> key (e.g. <code>ERROR_USER_BLACKLISTED</code>). Branch on the <b>message key</b>.</li>
+<li><b>Platform / parameter errors</b> — a numeric <code>code</code> (<code>4001</code>, <code>160</code>, <code>10</code>, <code>9</code>, <code>8</code>…) whose <code>message</code> changes with the <code>language</code> header. Branch on the <b>code</b>, never the text. Plain phrases ("no auth", "too many requests…", <code>ERROR_EMPTY_AUTH</code>) → generic.</li>
+<li>Only <b>HTTP 401 (code <code>9</code>)</b> is a real token failure → re-login. A <b>missing</b> token on a login-required endpoint → HTTP 200 <b>"no auth"</b> → log in. Every other failure is HTTP 200.</li>
+<li>Default: "please try again later" unless it is one of the keys / codes below.</li>
+</ul>
+<h3>4.2 Business errors (code 500 — branch on the message key)</h3>
+<div class="tablewrap"><table>
+<tr><th>message key</th><th>Endpoint</th><th>Meaning</th><th>Your app</th></tr>
+<tr><td><code>ERROR_USER_BLACKLISTED</code></td><td>redeem/session</td><td>Client blocked from redeeming</td><td>"Not eligible to redeem"</td></tr>
+<tr><td><code>ERROR_TADA_UNAVAILABLE</code></td><td>redeem/session, order/detail</td><td>TADA did not respond</td><td>"Service busy, try again later"</td></tr>
+<tr><td><code>ERROR_ORDER_NOT_FOUND</code></td><td>order/detail</td><td>No such order</td><td>"Order not found"</td></tr>
+</table></div>
+<h3>4.3 Platform / parameter errors (branch on the code)</h3>
+<div class="tablewrap"><table>
+<tr><th>code / signal</th><th>Meaning</th><th>Your app</th></tr>
+<tr><td>HTTP 401, code <code>9</code></td><td>Token wrong / expired / not this client</td><td>Re-login</td></tr>
+<tr><td>HTTP 200, <code>"no auth"</code></td><td>No token on a login-required endpoint</td><td>Log in</td></tr>
+<tr><td><code>4001</code></td><td>clientId is not a real client (<code>ERROR_USER_NOT_EXIST</code>)</td><td>Ask to log in / retry</td></tr>
+<tr><td><code>160</code></td><td>No permission (<code>ERROR_NO_PERMISSION</code>): non-POST, order not yours, or the endpoint restricts which clients may call it</td><td>Use POST / generic</td></tr>
+<tr><td><code>10</code></td><td>Parameter error (<code>ERROR_PARAMETER</code>): missing order key or non-numeric clientId (also "system busy")</td><td>Fix request / generic</td></tr>
+<tr><td><code>8</code></td><td><code>timestamp</code> not in seconds, or off by &gt; 24h</td><td>Send seconds</td></tr>
+<tr><td><code>ERROR_EMPTY_AUTH</code> / "too many requests…" / "API not open yet"</td><td>No app key / rate-limited / endpoint disabled</td><td>Generic "try again later"</td></tr>
+</table></div>
+
+<h2 class="sec" data-sec="rules">5. Rules that are easy to get wrong</h2>
+<ul>
+<li><b>R1</b> — Every endpoint is <b>POST</b>; a non-POST returns code <code>160</code>.</li>
+<li><b>R2</b> — <code>timestamp</code> is in <b>seconds</b> (code <code>8</code> otherwise).</li>
+<li><b>R3</b> — Business errors (<code>code 500</code>, fixed key) branch on the key; platform errors (numeric <code>code</code>) branch on the code. Never match on <code>message</code> text — the <code>language</code> header changes it.</li>
+<li><b>R4</b> — Body <code>clientId</code> must match the token. Present-but-wrong token → 401 code <code>9</code> (re-login). Missing token on a login endpoint → HTTP 200 <code>"no auth"</code> (log in).</li>
+<li><b>R5</b> — Guest catalog must pass <code>clientGroup: "smarthsb_client"</code>; logged-in must <b>not</b> (ignored).</li>
+<li><b>R6</b> — <code>image</code> is a full image URL — use it directly (no prefixing).</li>
+<li><b>R7</b> — Redemption is blocked <b>only</b> by the global blacklist. No "first deposit" / customer-type condition today; if Smart HSB needs one, that is a new backend change.</li>
+<li><b>R8</b> — After the webview closes, re-read balance and orders from the server.</li>
+<li><b>R9</b> — A guest (<code>clientId: 0</code>) cannot call <code>redeem/session</code>.</li>
+<li><b>R10</b> — Send <code>x-auth-key</code> (or <code>x-altcha-key</code>). Missing both → <code>ERROR_EMPTY_AUTH</code>.</li>
+</ul>
+</div>
+
+<!-- ============================= 中文 ============================= -->
+<div data-l="zh">
+
+<h2 class="sec" data-sec="auth">3. 鉴权、请求头、信封</h2>
+<h3>3.1 Base URL</h3>
+<div class="tablewrap"><table>
+<tr><th>环境</th><th><code>{BASE}</code></th></tr>
+<tr><td>UAT</td><td><code>https://hsb.gwtrader.net</code></td></tr>
+<tr><td>生产</td><td><code>https://apiv1.gwtrader.net</code></td></tr>
+</table></div>
+<p>路径前缀：<b><code>{BASE}/pointSys/app/point/...</code></b> —— 所有积分接口都用这个。</p>
+<h3>3.2 鉴权（与你们现有 HSB 调用一致）</h3>
+<ul>
+<li>用你们现有的 <code>signin</code> 登录；保留 <code>clientId</code>、<code>token</code>（JWT）及其有效期。</li>
+<li>必需请求头：
+  <ul>
+  <li><code>x-auth-key: {你们的 app key}</code>。<i>或</i>用 <code>x-altcha-key</code>（若已在用）。两者都缺 → <code>ERROR_EMPTY_AUTH</code>。</li>
+  <li><code>Authorization: Bearer {token}</code>（裸 token 也接受）。已登录调用必需。</li>
+  <li><code>Content-Type: application/json</code>。</li>
+  </ul></li>
+<li>始终把 <code>clientId</code> 放在 <b>请求体</b>（不要依赖 <code>x-client-id</code> 头）。</li>
+<li>请求体 <code>clientId</code> 必须与 token 同一客户；错误 / 过期 / 不匹配的 token → HTTP 401 code <code>9</code>（§4）。</li>
+</ul>
+<h3>3.3 请求体（通用）</h3>
+<p>每个请求都是 <b>POST</b>，JSON 体至少含 <code>clientId</code>（数字；游客用 <code>0</code> 或不传）与 <code>timestamp</code>（当前时间，<b>秒</b>）；各接口再加自己的字段（见 §1–§2 的面板）：</p>
+<pre class="codeblk"><code>{ "clientId": 7209001, "timestamp": 1764000000 }</code></pre>
+<h3>3.4 响应信封</h3>
+<pre class="codeblk"><code>{ "success": true, "code": 200, "message": "", "result": { ... }, "timestamp": 1764000000 }</code></pre>
+<p>成功：<code>success = true</code>，<code>code = 200</code>，数据在 <code>result</code>。失败：<code>success = false</code>，带 <code>code</code> 与 <code>message</code>（§4）。</p>
+
+<h2 class="sec" data-sec="errors">4. 错误</h2>
+<h3>4.1 安全规则</h3>
+<ul>
+<li><b>业务错误</b> —— <code>code = 500</code>，固定英文 <code>message</code> key（如 <code>ERROR_USER_BLACKLISTED</code>）。按 <b>message key</b> 分支。</li>
+<li><b>平台 / 参数错误</b> —— 数字 <code>code</code>（<code>4001</code>、<code>160</code>、<code>10</code>、<code>9</code>、<code>8</code>…），<code>message</code> 随 <code>language</code> 头变化。按 <b>code</b> 分支，绝不按文本。纯短语（"no auth"、"too many requests…"、<code>ERROR_EMPTY_AUTH</code>）→ 通用。</li>
+<li>只有 <b>HTTP 401（code <code>9</code>）</b>是真正 token 失败 → 重新登录。登录型接口<b>缺</b> token → HTTP 200 <b>"no auth"</b> → 去登录。其余失败都是 HTTP 200。</li>
+<li>默认：「请稍后重试」，除非命中下面的 key / code。</li>
+</ul>
+<h3>4.2 业务错误（code 500 —— 按 message key 分支）</h3>
+<div class="tablewrap"><table>
+<tr><th>message key</th><th>接口</th><th>含义</th><th>你们的 App</th></tr>
+<tr><td><code>ERROR_USER_BLACKLISTED</code></td><td>redeem/session</td><td>该客户被禁止兑换</td><td>「不符合兑换条件」</td></tr>
+<tr><td><code>ERROR_TADA_UNAVAILABLE</code></td><td>redeem/session, order/detail</td><td>TADA 无响应</td><td>「服务繁忙，请稍后重试」</td></tr>
+<tr><td><code>ERROR_ORDER_NOT_FOUND</code></td><td>order/detail</td><td>无此订单</td><td>「订单不存在」</td></tr>
+</table></div>
+<h3>4.3 平台 / 参数错误（按 code 分支）</h3>
+<div class="tablewrap"><table>
+<tr><th>code / 信号</th><th>含义</th><th>你们的 App</th></tr>
+<tr><td>HTTP 401, code <code>9</code></td><td>token 错误 / 过期 / 非该客户</td><td>重新登录</td></tr>
+<tr><td>HTTP 200, <code>"no auth"</code></td><td>登录型接口缺 token</td><td>去登录</td></tr>
+<tr><td><code>4001</code></td><td>clientId 非真实客户（<code>ERROR_USER_NOT_EXIST</code>）</td><td>提示登录 / 重试</td></tr>
+<tr><td><code>160</code></td><td>无权限（<code>ERROR_NO_PERMISSION</code>）：非 POST、订单不属于你、或接口限制调用方</td><td>用 POST / 通用</td></tr>
+<tr><td><code>10</code></td><td>参数错误（<code>ERROR_PARAMETER</code>）：缺查询键或 clientId 非数字（也用于「系统繁忙」）</td><td>修正请求 / 通用</td></tr>
+<tr><td><code>8</code></td><td><code>timestamp</code> 非秒，或偏差 &gt; 24 小时</td><td>发送秒级</td></tr>
+<tr><td><code>ERROR_EMPTY_AUTH</code> / "too many requests…" / "API not open yet"</td><td>无 app key / 被限流 / 接口未开放</td><td>通用「请稍后重试」</td></tr>
+</table></div>
+
+<h2 class="sec" data-sec="rules">5. 易错点</h2>
+<ul>
+<li><b>R1</b> —— 每个接口都是 <b>POST</b>；非 POST 返回 code <code>160</code>。</li>
+<li><b>R2</b> —— <code>timestamp</code> 用 <b>秒</b>（否则 code <code>8</code>）。</li>
+<li><b>R3</b> —— 业务错误（<code>code 500</code>，固定 key）按 key 分支；平台错误（数字 <code>code</code>）按 code 分支。绝不按 <code>message</code> 文本匹配 —— <code>language</code> 头会改它。</li>
+<li><b>R4</b> —— 请求体 <code>clientId</code> 必须与 token 一致。有但错误的 token → 401 code <code>9</code>（重新登录）。登录型接口缺 token → HTTP 200 <code>"no auth"</code>（去登录）。</li>
+<li><b>R5</b> —— 游客 catalog 必须传 <code>clientGroup: "smarthsb_client"</code>；已登录<b>不要</b>传（被忽略）。</li>
+<li><b>R6</b> —— <code>image</code> 是完整图片 URL，直接使用（无需拼接前缀）。</li>
+<li><b>R7</b> —— 兑换<b>只</b>被全局黑名单拦截。目前没有「首次入金」/ 客户类型条件；若需要，属于新的后端改动。</li>
+<li><b>R8</b> —— WebView 关闭后，从服务端重新读取余额与订单。</li>
+<li><b>R9</b> —— 游客（<code>clientId: 0</code>）不能调 <code>redeem/session</code>。</li>
+<li><b>R10</b> —— 发送 <code>x-auth-key</code>（或 <code>x-altcha-key</code>）。两者都缺 → <code>ERROR_EMPTY_AUTH</code>。</li>
+</ul>
+
+</div>
+</div><!-- /.doc -->
+</div><!-- /.pagewrap -->
+
+<div class="flowmodal" id="flowOrders" hidden>
+  <div class="flowback" data-close></div>
+  <div class="flowbox" role="dialog" aria-modal="true" aria-label="How to visit Order list">
+    <button class="flowx" type="button" data-close aria-label="Close">&times;</button>
+    <div class="flowtitle"><span data-l="en">How to visit the Order list</span><span data-l="zh">如何进入订单列表</span></div>
+    <div class="flowsub"><span data-l="en">The “Redemption History” button on the Rewards home is the entry point to the Orders screen.</span><span data-l="zh">积分商城首页的“兑换记录”按钮是进入订单列表的入口。</span></div>
+    <div class="flowstage">
+      <div class="flowcol"><div class="flowcap"><span data-l="en">Screen 1 · Rewards home</span><span data-l="zh">屏幕 1 · 积分商城首页</span></div><div class="miniphone" id="fo-s1"></div></div>
+      <div class="flowcol"><div class="flowcap"><span data-l="en">Screen 2 · Orders</span><span data-l="zh">屏幕 2 · 订单列表</span></div><div class="miniphone" id="fo-s2"></div></div>
+      <svg class="flowarrow"></svg>
+    </div>
+    <div class="flowhint"><span data-l="en"><b>Tap here →</b> tapping “Redemption History” on screen 1 opens screen 2 (the Orders list).</span><span data-l="zh"><b>点这里 →</b> 在屏幕 1 点“兑换记录”即进入屏幕 2（订单列表）。</span></div>
+  </div>
+</div>
+
+<div class="flowmodal" id="flowDetail" hidden>
+  <div class="flowback" data-close></div>
+  <div class="flowbox" role="dialog" aria-modal="true" aria-label="How to visit Order detail">
+    <button class="flowx" type="button" data-close aria-label="Close">&times;</button>
+    <div class="flowtitle"><span data-l="en">How to visit the Order detail</span><span data-l="zh">如何进入订单详情</span></div>
+    <div class="flowsub"><span data-l="en">Tapping any order row on the Orders screen opens its detail screen.</span><span data-l="zh">在订单列表点任意一条订单，即进入该订单的详情页。</span></div>
+    <div class="flowstage">
+      <div class="flowcol"><div class="flowcap"><span data-l="en">Screen 2 · Orders</span><span data-l="zh">屏幕 2 · 订单列表</span></div><div class="miniphone" id="fd-s2"></div></div>
+      <div class="flowcol"><div class="flowcap"><span data-l="en">Screen 2.1 · Order detail</span><span data-l="zh">屏幕 2.1 · 订单详情</span></div><div class="miniphone" id="fd-s21"></div></div>
+      <svg class="flowarrow"></svg>
+    </div>
+    <div class="flowhint"><span data-l="en"><b>Tap here →</b> tapping an order row on screen 2 opens screen 2.1 (call <code>order/detail</code> with its <code>orderReference</code> / <code>orderNumber</code>).</span><span data-l="zh"><b>点这里 →</b> 在屏幕 2 点一条订单即进入屏幕 2.1（用其 <code>orderReference</code> / <code>orderNumber</code> 调 <code>order/detail</code>）。</span></div>
+  </div>
+</div>
+</main>
+
+<script>
+(function(){
+  var m = document.querySelector('main');
+  function setLang(l){ m.dataset.lang = l; try{ localStorage.setItem('mitradeGuideLang', l); }catch(e){} }
+  document.querySelectorAll('.langsw button').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.dataset.set); }); });
+  var saved; try{ saved = localStorage.getItem('mitradeGuideLang'); }catch(e){}
+  var q = new URLSearchParams(location.search).get('lang');
+  setLang(q==='en'||q==='zh' ? q : (saved==='en'||saved==='zh' ? saved : 'en'));
+
+  // ---- table of contents (jump + scroll-spy, language-aware) ----
+  (function(){
+    var toc = document.getElementById('toc'); if(!toc) return;
+    var links = toc.querySelectorAll('a[data-sec]');
+    function visibleHead(sec){
+      var found = null;
+      document.querySelectorAll('h2[data-sec="'+sec+'"]').forEach(function(el){
+        if(!found && el.offsetParent !== null) found = el;
+      });
+      return found || document.querySelector('h2[data-sec="'+sec+'"]');
+    }
+    toc.addEventListener('click', function(e){
+      var a = e.target.closest('a[data-sec]'); if(!a) return;
+      e.preventDefault();
+      var tgt = visibleHead(a.dataset.sec);
+      if(tgt) tgt.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+    document.querySelectorAll('[data-goto]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var tgt = visibleHead(btn.dataset.goto);
+        if(tgt) tgt.scrollIntoView({behavior:'smooth', block:'start'});
+      });
+    });
+    function spy(){
+      var active = null, firstSeen = null;
+      links.forEach(function(a){
+        var el = visibleHead(a.dataset.sec); if(!el) return;
+        var top = el.getBoundingClientRect().top;
+        if(firstSeen === null) firstSeen = a.dataset.sec;
+        if(top <= 120) active = a.dataset.sec;
+      });
+      active = active || firstSeen;
+      links.forEach(function(a){ a.classList.toggle('active', a.dataset.sec === active); });
+    }
+    var tick = false;
+    window.addEventListener('scroll', function(){
+      if(!tick){ tick = true; requestAnimationFrame(function(){ spy(); tick = false; }); }
+    }, {passive:true});
+    spy();
+  })();
+
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function hl(json){
+    return esc(json).replace(/("(?:[^"\\]|\\.)*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)|(\/\/[^\n]*)/g,
+      function(mm,str,colon,bool,num,cmt){
+        if(str!==undefined && str!==null && str!=='') return '<span class="'+(colon?'k':'s')+'">'+str+'</span>'+(colon||'');
+        if(bool!==undefined && bool!==null) return '<span class="b">'+bool+'</span>';
+        if(num!==undefined && num!==null && num!=='') return '<span class="n">'+num+'</span>';
+        if(cmt!==undefined && cmt!==null) return '<span class="c">'+cmt+'</span>';
+        return mm;
+      });
+  }
+  function setCode(id, text){ var el = document.getElementById(id); if(el) el.innerHTML = hl(text); }
+  function fitExpand(container){
+    container.querySelectorAll('.apicode').forEach(function(pre){
+      var wrap = pre.parentNode, old = wrap.querySelector('.exp'); if(old) old.remove();
+      if(pre.scrollHeight > pre.clientHeight + 4){
+        var btn = document.createElement('button'); btn.className='exp'; btn.type='button';
+        var ex = m.dataset.lang==='zh'?'展开':'Expand', co = m.dataset.lang==='zh'?'收起':'Collapse';
+        btn.textContent = pre.classList.contains('open') ? co : ex;
+        btn.addEventListener('click', function(){ btn.textContent = pre.classList.toggle('open') ? co : ex; });
+        wrap.appendChild(btn);
+      }
+    });
+  }
+  function J(o){ return JSON.stringify(o,null,2); }
+
+  // ---- gift grid ----
+  var rewards = [
+    {id:101, name:"Samsung Galaxy Buds2 Pro", points:15000, img:"Buds2 Pro", badge:"hot"},
+    {id:108, name:"Voucher Tokopedia Rp500K", points:5000, img:"Tokopedia", badge:"new"},
+    {id:120, name:"Voucher Starbucks Rp100K", points:1000, img:"Starbucks", badge:null},
+    {id:131, name:"Apple Watch SE", points:19500, img:"Watch SE", badge:null}
+  ];
+  function fmt(n){ return n.toLocaleString('en-US'); }
+  var grid = document.getElementById('grid');
+  rewards.forEach(function(g){
+    var el = document.createElement('div'); el.className='gcard';
+    var badge = g.badge ? '<div class="gbadge">'+g.badge+'</div>' : '';
+    el.innerHTML =
+      '<div class="gimg">'+badge+'<span>'+esc(g.img)+'</span></div>'+
+      '<div class="gname">'+esc(g.name)+'</div>'+
+      '<div class="gpts"><span class="coin"></span>'+fmt(g.points)+'</div>'+
+      '<button class="gbtn" type="button">Redeem</button>';
+    grid.appendChild(el);
+  });
+  var c0 = grid.children[0];
+  c0.querySelector('.gimg').insertAdjacentHTML('beforeend','<span class="mark" data-s="catalog">1</span>');
+  c0.querySelector('.gname').insertAdjacentHTML('beforeend','<span class="mark" data-s="catalog">2</span>');
+  c0.querySelector('.gpts').insertAdjacentHTML('beforeend','<span class="mark" data-s="catalog">3</span>');
+  var b0 = c0.querySelector('.gbadge'); if(b0) b0.insertAdjacentHTML('beforeend','<span class="mark" data-s="catalog">4</span>');
+
+  // ---- API detail side panel (push, 40%) ----
+  function t(en,zh){ return m.dataset.lang==='zh' ? zh : en; }
+  var catRespObj = { success:true, code:200, result:{ rewards: rewards.map(function(g){
+    return { id:g.id, name:g.name, points:g.points, description:null, image:"https://assets.hsb.com/rewards/"+g.id+".png", category:"gadget_electronics", badge:g.badge, showOnHome:true };
+  }) } };
+  var API_DETAILS = {
+    catalog:{ ep:'POST /app/point/catalog',
+      purpose:["Gift list for the home, resolved by the caller's client group.",'按调用方客户组返回首页礼品清单。'],
+      reqObj:{ clientId:7209001, timestamp:1764000000 },
+      reqC:['// guest (clientId 0): also send "clientGroup": "smarthsb_client"','// 游客（clientId 0）：另外加 "clientGroup": "smarthsb_client"'],
+      respObj:catRespObj,
+      req:[['clientId','number','the client; 0 for guest','客户；游客为 0'],['timestamp','number','current time in seconds','当前时间（秒）'],['clientGroup','string · guest','send "smarthsb_client" when guest (clientId 0); ignored when logged in','游客（clientId 0）时传 "smarthsb_client"；已登录忽略']],
+      resp:[['rewards[].id','number','gift id','礼品 id'],['rewards[].name','string','full gift name','礼品完整名称'],['rewards[].points','number','coin price','Coin 价格'],['rewards[].description','string/null','one-line description','一行描述'],['rewards[].image','string','full image URL (use directly)','完整图片 URL（直接用）'],['rewards[].category','string','grouping key','分组键'],['rewards[].badge','string/null','hot / new / null','hot / new / null'],['rewards[].showOnHome','bool','display hint','展示提示']],
+      note:['Empty rewards = nothing configured for that group (not an error).','rewards 为空 = 该组未配置（非错误）。'] },
+    getPoint:{ ep:'POST /app/point/getPoint',
+      purpose:["The client's coin balance. Logged-in only — a guest has no balance.",'客户的 Coin 余额。仅限已登录 —— 游客没有余额。'],
+      reqObj:{ clientId:7209001, timestamp:1764000000 },
+      reqC:['// logged-in only — a guest (clientId 0) has no balance','// 仅限已登录 —— 游客（clientId 0）没有余额'],
+      respObj:{ success:true, code:200, result:15000 },
+      req:[['clientId','number','the logged-in client','已登录客户'],['timestamp','number','seconds','秒']],
+      resp:[['result','number','coin balance','Coin 余额']] },
+    redeem:{ ep:'POST /app/point/redeem/session',
+      purpose:['The SSO URL to open the TADA redemption webview. Logged-in only.','打开 TADA 兑换 WebView 的 SSO URL。仅限已登录。'],
+      reqObj:{ clientId:7209001, timestamp:1764000000 },
+      reqC:['// click "Redeem" to call\n// guest can\'t call — no clientId (require login if clicked)','// 点 "Redeem" 调用\n// 游客无法调用 —— 没有 clientId（点击则要求登录）'],
+      respObj:{ success:true, code:200, result:{ url:"https://wilson.usetada.com/authorize?sso=eyJ...", token:"EA50L62of5...", expiryTime:300 } },
+      req:[['clientId','number','the logged-in client','已登录客户'],['timestamp','number','seconds','秒']],
+      resp:[['result.url','string','open in a webview','在 WebView 打开'],['result.token','string','SSO token (already in url)','SSO token（已在 url 中）'],['result.expiryTime','number/null','seconds valid (~300)','有效秒数（约 300）']],
+      errors:[['4001','clientId missing / not a real client','clientId 缺失 / 非真实客户'],['ERROR_USER_BLACKLISTED','blocked from redeeming','被禁止兑换'],['ERROR_TADA_UNAVAILABLE','TADA did not return a URL','TADA 未返回 URL']] },
+    orders:{ ep:'POST /app/point/orders',
+      reqObj:{ clientId:7209001, timestamp:1764000000, pageNo:1, pageSize:20 },
+      respObj:{ success:true, code:200, result:{ page:1, pageSize:20, total:3, orders:[ { orderReference:"CI23112011", orderNumber:"TO25112046146", status:"completed", orderDate:"2026-11-20T08:15:00Z", firstItemName:"Apple Watch SE", coinSpent:19500 }, { orderReference:"CI23111409", orderNumber:"TO25111411920", status:"on process", orderDate:"2026-11-14T03:02:00Z", firstItemName:"Voucher Tokopedia Rp500K", coinSpent:5000 } ] } },
+      req:[['clientId','number','the logged-in client','已登录客户'],['timestamp','number','seconds','秒'],['pageNo','number','page, from 1','页码，从 1 起'],['pageSize','number','page size','每页数量']],
+      resp:[['result.page','number','current page','当前页'],['result.total','number','total orders','订单总数'],['result.orders[].orderReference','string','HSB reference','HSB 单号'],['result.orders[].orderNumber','string','TADA order number','TADA 订单号'],['result.orders[].status','string','order status','订单状态'],['result.orders[].orderDate','string','ISO-8601 UTC','ISO-8601 UTC'],['result.orders[].firstItemName','string','first gift name','第一个礼品名'],['result.orders[].coinSpent','number','coins spent','消耗 Coin']] },
+    orderdetail:{ ep:'POST /app/point/order/detail',
+      reqObj:{ clientId:7209001, timestamp:1764000000, orderReference:"CI23112011" },
+      reqC:['// pass orderReference OR orderNumber','// 传 orderReference 或 orderNumber'],
+      respObj:{ success:true, code:200, result:{ status:"completed", orderReference:"CI23112011", orderNumber:"TO25112046146", recipient:{ name:"Budi Santoso", address:"Jl. Sudirman No. 1, Jakarta", postalCode:"10210" }, orderItems:[{ itemName:"Apple Watch SE", itemType:"physical", status:"delivered", quantity:1, price:19500 }], payment:{ walletName:"Coin", amount:19500 }, fees:[{ name:"SHIPPING_FEE", amount:0 }] } },
+      req:[['clientId','number','the logged-in client','已登录客户'],['timestamp','number','seconds','秒'],['orderReference','string','HSB ref (or orderNumber)','HSB 单号（或 orderNumber）'],['orderNumber','string','TADA no. (or orderReference)','TADA 号（或 orderReference）']],
+      resp:[['result.status','string','order status','订单状态'],['result.recipient','object','name / address','收件人 / 地址'],['result.orderItems[]','array','gifts + per-item status','礼品 + 每项状态'],['result.payment','object','payment info','支付信息'],['result.fees[]','array','order fees','订单费用']],
+      errors:[['10','no lookup key / non-numeric clientId','缺查询键 / clientId 非数字'],['ERROR_ORDER_NOT_FOUND','no such order','无此订单'],['160',"order not this client's",'订单不属于该客户']] }
+  };
+  function rowsTbl(rows){ return '<div class="tablewrap"><table>'+rows.map(function(r){ return '<tr><td><code>'+r[0]+'</code></td><td class="ty">'+r[1]+'</td><td>'+t(r[2],r[3])+'</td></tr>'; }).join('')+'</table></div>'; }
+  function errTbl(rows){ return '<div class="tablewrap"><table>'+rows.map(function(r){ return '<tr><td><code>'+r[0]+'</code></td><td>'+t(r[1],r[2])+'</td></tr>'; }).join('')+'</table></div>'; }
+  function dcode(obj,cEn,cZh){ var s=J(obj); if(cEn) s+='\n'+t(cEn,cZh); return '<pre class="dcode"><code>'+hl(s)+'</code></pre>'; }
+  function detailHTML(api){ var d=API_DETAILS[api]; if(!d) return '';
+    var h='<div class="dhead"><span class="pill">POST</span> <code>'+d.ep.replace('POST ','')+'</code></div>';
+    h+='<div class="dsec">'+t('Request','请求')+'</div>'+dcode(d.reqObj, d.reqC&&d.reqC[0], d.reqC&&d.reqC[1])+rowsTbl(d.req);
+    h+='<div class="dsec">'+t('Response','响应')+'</div>'+dcode(d.respObj)+rowsTbl(d.resp);
+    if(d.errors) h+='<div class="dsec">'+t('Errors','错误')+'</div>'+errTbl(d.errors);
+    if(d.note) h+='<p class="lede" style="font-size:12.5px;margin-top:12px">'+t(d.note[0],d.note[1])+'</p>';
+    return h;
+  }
+  function renderDetails(){ ['catalog','getPoint','redeem','orders','orderdetail'].forEach(function(a){ var el=document.getElementById('detail-'+a); if(el) el.innerHTML=detailHTML(a); }); }
+
+  // ---- generic story tabs (scoped per wireframe) ----
+  function initTabs(root, def, onstory){
+    if(!root) return function(){};
+    var tabs=root.querySelectorAll('.storytab');
+    function set(st){ root.dataset.story=st; tabs.forEach(function(tb){ tb.setAttribute('aria-pressed', String(tb.dataset.story===st)); }); if(onstory) onstory(st); }
+    tabs.forEach(function(tb){ tb.addEventListener('click', function(){ set(tb.dataset.story); }); });
+    set(def); return set;
+  }
+
+  // ---- section 2: orders / order detail wireframe ----
+  var ORDERS=[
+    {orderReference:"CI23112011", orderNumber:"TO25112046146", status:"completed", orderDate:"2026-11-20T08:15:00Z", firstItemName:"Apple Watch SE", coinSpent:19500, icon:"⌚"},
+    {orderReference:"CI23111409", orderNumber:"TO25111411920", status:"on process", orderDate:"2026-11-14T03:02:00Z", firstItemName:"Voucher Tokopedia Rp500K", coinSpent:5000, icon:"🎟"},
+    {orderReference:"CI23110208", orderNumber:"TO25110288211", status:"canceled", orderDate:"2026-11-02T10:40:00Z", firstItemName:"Voucher Starbucks Rp100K", coinSpent:1000, icon:"☕"}
+  ];
+  function stClass(s){ return 'st-'+s.replace(/\s+/g,'').replace('onprocess','process'); }
+  function dateShort(iso){ return iso.slice(0,10)+' '+iso.slice(11,16); }
+  function renderOrders(){
+    var list=document.getElementById('olist2'); if(list){ list.innerHTML='';
+      ORDERS.forEach(function(o){
+        var row=document.createElement('div'); row.className='orow';
+        row.innerHTML='<div class="othumb">'+o.icon+'</div>'+
+          '<div class="omid"><div class="oname">'+esc(o.firstItemName)+'</div><div class="ometa">'+dateShort(o.orderDate)+' · '+o.orderNumber+'</div></div>'+
+          '<div class="oright"><span class="stpill '+stClass(o.status)+'">'+o.status+'</span><span class="ocoin"><span class="coin"></span>'+o.coinSpent.toLocaleString('en-US')+'</span></div>';
+        list.appendChild(row);
+      });
+      var r0=list.children[0];
+      r0.querySelector('.oname').insertAdjacentHTML('beforeend',' <span class="mark" data-s="orders">1</span>');
+      r0.querySelector('.stpill').insertAdjacentHTML('afterend','<span class="mark" data-s="orders">2</span>');
+      r0.querySelector('.ometa').insertAdjacentHTML('afterbegin','<span class="mark" data-s="orders" style="margin-right:4px">3</span>');
+      r0.querySelector('.ocoin').insertAdjacentHTML('beforeend','<span class="mark" data-s="orders">4</span>');
+      r0.querySelector('.ometa').insertAdjacentHTML('beforeend',' <span class="mark" data-s="orders">5</span>');
+    }
+    var det=document.getElementById('odet2'); if(det){ var o=ORDERS[0];
+      det.innerHTML=
+        '<div class="dstat"><span class="stpill '+stClass(o.status)+'">'+o.status+'</span><span class="big">'+o.status+'</span><span class="mark" data-s="orderdetail">6</span></div>'+
+        '<div class="dnum">'+o.orderNumber+'</div>'+
+        '<div class="dcard"><div class="dlabel">'+t('Recipient','收件人')+'<span class="mark" data-s="orderdetail">7</span></div><div style="font-weight:700;font-size:12.5px">Budi Santoso</div><div class="dsub">Jl. Sudirman No. 1, Jakarta · 10210</div></div>'+
+        '<div class="dcard"><div class="dlabel">'+t('Items','礼品')+'<span class="mark" data-s="orderdetail">8</span></div><div class="ditem"><div><div style="font-weight:700">'+esc(o.firstItemName)+'</div><div class="dsub">'+t('Status','状态')+': delivered · x1</div></div><div class="ocoin"><span class="coin"></span>'+o.coinSpent.toLocaleString('en-US')+'</div></div></div>'+
+        '<div class="dcard"><div class="dlabel">'+t('Fees & payment','费用与支付')+'<span class="mark" data-s="orderdetail">9</span></div><div class="drow"><span class="mut">SHIPPING_FEE</span><span>0</span></div><div class="drow"><span class="mut">'+t('Paid (Coin)','已付 (Coin)')+'</span><span class="ocoin"><span class="coin"></span>'+o.coinSpent.toLocaleString('en-US')+'</span></div></div>';
+    }
+  }
+  var pt2=document.getElementById('pt2');
+  function s2title(st){ if(pt2) pt2.textContent = st==='orderdetail' ? t('Order detail','订单详情') : t('Orders','订单'); }
+
+  // ---- §2 flow popups (how to reach a screen) ----
+  function miniHome(){
+    return '<div class="mstatus"><span>9:41</span><span>● ● ▮</span></div>'+
+      '<div class="mhead"><b>'+t('Rewards','积分商城')+'</b><span class="mbal"><span class="coin"></span>15,000</span></div>'+
+      '<button class="mhist flowsrc" type="button">'+t('Redemption History','兑换记录')+'</button>'+
+      '<div class="mgrid">'+rewards.slice(0,4).map(function(g){ return '<div class="mcard"><div class="mimg">'+esc(g.img)+'</div><div class="mnm">'+esc(g.name)+'</div></div>'; }).join('')+'</div>';
+  }
+  function miniOrders(markFirst){
+    return '<div class="mstatus"><span>9:41</span><span>● ● ▮</span></div>'+
+      '<div class="mhead"><b>'+t('Orders','订单')+'</b></div>'+
+      '<div class="mlist">'+ORDERS.map(function(o,i){ return '<div class="mrow'+(markFirst&&i===0?' flowsrc-row':'')+'"><div class="mthumb">'+o.icon+'</div><div class="mrmid"><div class="mrn">'+esc(o.firstItemName)+'</div><div class="mrd">'+dateShort(o.orderDate)+'</div></div><span class="stpill '+stClass(o.status)+'">'+o.status+'</span></div>'; }).join('')+'</div>';
+  }
+  function miniDetail(){
+    var o=ORDERS[0];
+    return '<div class="mstatus"><span>9:41</span><span>● ● ▮</span></div>'+
+      '<div class="mhead"><b>'+t('Order detail','订单详情')+'</b></div>'+
+      '<div class="mdbody">'+
+        '<div class="mstat"><span class="stpill '+stClass(o.status)+'">'+o.status+'</span></div>'+
+        '<div class="mdcard"><div class="mdl">'+t('Recipient','收件人')+'</div><div class="mdv">Budi Santoso</div></div>'+
+        '<div class="mdcard"><div class="mdl">'+t('Items','礼品')+'</div><div class="mdv">'+esc(o.firstItemName)+' · x1</div></div>'+
+        '<div class="mdcard"><div class="mdl">'+t('Fees &amp; payment','费用与支付')+'</div><div class="mdv"><span class="coin"></span>'+o.coinSpent.toLocaleString('en-US')+'</div></div>'+
+      '</div>';
+  }
+  function buildFlows(){
+    var a1=document.getElementById('fo-s1'), a2=document.getElementById('fo-s2');
+    if(a1) a1.innerHTML=miniHome(); if(a2) a2.innerHTML=miniOrders(false);
+    var b1=document.getElementById('fd-s2'), b2=document.getElementById('fd-s21');
+    if(b1) b1.innerHTML=miniOrders(true); if(b2) b2.innerHTML=miniDetail();
+  }
+  function drawArrow(mo){
+    var stage=mo.querySelector('.flowstage'), svg=mo.querySelector('.flowarrow');
+    var src=mo.querySelector('.flowsrc,.flowsrc-row');
+    var cols=mo.querySelectorAll('.flowcol'); var tgt=cols[1]&&cols[1].querySelector('.miniphone');
+    if(!stage||!svg||!src||!tgt) return;
+    var sr=stage.getBoundingClientRect(), a=src.getBoundingClientRect(), b=tgt.getBoundingClientRect();
+    var W=stage.scrollWidth, H=stage.scrollHeight;
+    var x1=a.right-sr.left, y1=a.top-sr.top+a.height/2;
+    var x2=b.left-sr.left-3, y2=b.top-sr.top+42;
+    var mx=(x1+x2)/2, mid=mo.id+'-ah';
+    svg.setAttribute('width',W); svg.setAttribute('height',H); svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    svg.innerHTML='<defs><marker id="'+mid+'" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z"/></marker></defs>'+
+      '<path d="M '+x1+' '+y1+' C '+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" stroke-dasharray="6 5" marker-end="url(#'+mid+')"/>';
+  }
+  var openModal=null;
+  function openFlow(id){
+    var mo=document.getElementById(id); if(!mo) return;
+    buildFlows(); mo.hidden=false; openModal=mo;
+    try{ document.body.style.overflow='hidden'; }catch(e){}
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ drawArrow(mo); }); });
+  }
+  function closeFlow(){ if(openModal){ openModal.hidden=true; openModal=null; try{ document.body.style.overflow=''; }catch(e){} } }
+  document.querySelectorAll('.howbtn[data-flow]').forEach(function(b){ b.addEventListener('click', function(){ openFlow(b.dataset.flow); }); });
+  document.querySelectorAll('.flowmodal [data-close]').forEach(function(x){ x.addEventListener('click', closeFlow); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeFlow(); });
+  window.addEventListener('resize', function(){ if(openModal) drawArrow(openModal); });
+
+  // ---- init ----
+  initTabs(document.getElementById('s1'),'catalog');
+  initTabs(document.getElementById('s2'),'orders',s2title);
+  renderOrders();
+  renderDetails();
+  buildFlows();
+  document.querySelectorAll('pre.codeblk > code').forEach(function(c){ c.innerHTML = hl(c.textContent); });
+  document.querySelectorAll('.langsw button').forEach(function(b){ b.addEventListener('click', function(){ renderDetails(); renderOrders(); buildFlows(); var s2=document.getElementById('s2'); if(s2) s2title(s2.dataset.story); if(openModal) requestAnimationFrame(function(){ drawArrow(openModal); }); }); });
+})();
+</script>
+
+</body>
+</html>
