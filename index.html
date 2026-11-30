@@ -319,7 +319,7 @@ main{transition:margin-right .22s ease}
         <p class="storyintro"><span data-l="en">List the gifts to show on your home — resolved by the caller's client group.</span><span data-l="zh">列出首页要展示的礼品 —— 按调用方的客户组解析。</span></p>
         <div class="dsec"><span data-l="en">API mapping</span><span data-l="zh">API 对应</span></div>
         <div class="pnotes">
-          <div class="pnote"><span class="mark">1</span><span data-l="en"><code>image</code> — a full image URL; use it directly in an <code>&lt;img&gt;</code>.</span><span data-l="zh"><code>image</code> —— 完整图片 URL，直接用于 <code>&lt;img&gt;</code>。</span></div>
+          <div class="pnote"><span class="mark">1</span><span data-l="en"><code>imageFileCode</code> — a <b>file code</b>, not a URL. Build the image URL: <code>{BASE}/mt5/crm/file/fo/view?clientId=&lt;clientId or 0&gt;&amp;fileCode=&lt;imageFileCode&gt;</code> and load it in an <code>&lt;img&gt;</code> (no CORS). Empty = no image.</span><span data-l="zh"><code>imageFileCode</code> —— <b>文件码</b>，非 URL。拼成图片 URL：<code>{BASE}/mt5/crm/file/fo/view?clientId=&lt;clientId 或 0&gt;&amp;fileCode=&lt;imageFileCode&gt;</code>，用 <code>&lt;img&gt;</code> 加载（无 CORS）。为空 = 无图片。</span></div>
           <div class="pnote"><span class="mark">2</span><span data-l="en"><code>name</code> — full gift name (Indonesian).</span><span data-l="zh"><code>name</code> —— 礼品完整名称（印尼语）。</span></div>
           <div class="pnote"><span class="mark">3</span><span data-l="en"><code>points</code> — the coin price.</span><span data-l="zh"><code>points</code> —— Coin 价格。</span></div>
           <div class="pnote"><span class="mark">4</span><span data-l="en"><code>badge</code> — <code>hot</code> / <code>new</code> / null; turn the code into your own label.</span><span data-l="zh"><code>badge</code> —— <code>hot</code> / <code>new</code> / null；转成你们自己的文案。</span></div>
@@ -463,7 +463,7 @@ main{transition:margin-right .22s ease}
 <li><b>R3</b> — Business errors (<code>code 500</code>, fixed key) branch on the key; platform errors (numeric <code>code</code>) branch on the code. Never match on <code>message</code> text — the <code>language</code> header changes it.</li>
 <li><b>R4</b> — Body <code>clientId</code> must match the token. Present-but-wrong token → 401 code <code>9</code> (re-login). Missing token on a login endpoint → HTTP 200 <code>"no auth"</code> (log in).</li>
 <li><b>R5</b> — Guest catalog must pass <code>clientGroup: "smarthsb_client"</code>; logged-in must <b>not</b> (ignored).</li>
-<li><b>R6</b> — <code>image</code> is a full image URL — use it directly (no prefixing).</li>
+<li><b>R6</b> — <code>imageFileCode</code> is a file code, <b>not</b> a URL. Build the image URL via the file-view endpoint (§1) and load it in an <code>&lt;img&gt;</code>.</li>
 <li><b>R7</b> — Redemption is blocked <b>only</b> by the global blacklist. No "first deposit" / customer-type condition today; if Smart HSB needs one, that is a new backend change.</li>
 <li><b>R8</b> — After the webview closes, re-read balance and orders from the server.</li>
 <li><b>R9</b> — A guest (<code>clientId: 0</code>) cannot call <code>redeem/session</code>.</li>
@@ -535,7 +535,7 @@ main{transition:margin-right .22s ease}
 <li><b>R3</b> —— 业务错误（<code>code 500</code>，固定 key）按 key 分支；平台错误（数字 <code>code</code>）按 code 分支。绝不按 <code>message</code> 文本匹配 —— <code>language</code> 头会改它。</li>
 <li><b>R4</b> —— 请求体 <code>clientId</code> 必须与 token 一致。有但错误的 token → 401 code <code>9</code>（重新登录）。登录型接口缺 token → HTTP 200 <code>"no auth"</code>（去登录）。</li>
 <li><b>R5</b> —— 游客 catalog 必须传 <code>clientGroup: "smarthsb_client"</code>；已登录<b>不要</b>传（被忽略）。</li>
-<li><b>R6</b> —— <code>image</code> 是完整图片 URL，直接使用（无需拼接前缀）。</li>
+<li><b>R6</b> —— <code>imageFileCode</code> 是文件码，<b>不是</b> URL。用文件接口拼成图片 URL（见 §1），再用 <code>&lt;img&gt;</code> 加载。</li>
 <li><b>R7</b> —— 兑换<b>只</b>被全局黑名单拦截。目前没有「首次入金」/ 客户类型条件；若需要，属于新的后端改动。</li>
 <li><b>R8</b> —— WebView 关闭后，从服务端重新读取余额与订单。</li>
 <li><b>R9</b> —— 游客（<code>clientId: 0</code>）不能调 <code>redeem/session</code>。</li>
@@ -681,7 +681,7 @@ main{transition:margin-right .22s ease}
   // ---- API detail side panel (push, 40%) ----
   function t(en,zh){ return m.dataset.lang==='zh' ? zh : en; }
   var catRespObj = { success:true, code:200, result:{ rewards: rewards.map(function(g){
-    return { id:g.id, name:g.name, points:g.points, description:null, image:"https://assets.hsb.com/rewards/"+g.id+".png", category:"gadget_electronics", badge:g.badge, showOnHome:true };
+    return { id:g.id, name:g.name, points:g.points, description:null, imageFileCode:"a1b2c3d4e5f60718293a4b5c6d7e8f90", category:"gadget_electronics", badge:g.badge, showOnHome:true };
   }) } };
   var API_DETAILS = {
     catalog:{ ep:'POST /app/point/catalog',
@@ -690,7 +690,7 @@ main{transition:margin-right .22s ease}
       reqC:['// guest (clientId 0): also send "clientGroup": "smarthsb_client"','// 游客（clientId 0）：另外加 "clientGroup": "smarthsb_client"'],
       respObj:catRespObj,
       req:[['clientId','number','the client; 0 for guest','客户；游客为 0'],['timestamp','number','current time in seconds','当前时间（秒）'],['clientGroup','string · guest','send "smarthsb_client" when guest (clientId 0); ignored when logged in','游客（clientId 0）时传 "smarthsb_client"；已登录忽略']],
-      resp:[['rewards[].id','number','gift id','礼品 id'],['rewards[].name','string','full gift name','礼品完整名称'],['rewards[].points','number','coin price','Coin 价格'],['rewards[].description','string/null','one-line description','一行描述'],['rewards[].image','string','full image URL (use directly)','完整图片 URL（直接用）'],['rewards[].category','string','grouping key','分组键'],['rewards[].badge','string/null','hot / new / null','hot / new / null'],['rewards[].showOnHome','bool','display hint','展示提示']],
+      resp:[['rewards[].id','number','gift id','礼品 id'],['rewards[].name','string','full gift name','礼品完整名称'],['rewards[].points','number','coin price','Coin 价格'],['rewards[].description','string/null','one-line description','一行描述'],['rewards[].imageFileCode','string','file code — build the URL via file-view (§1)','文件码 —— 用文件接口拼 URL（见 §1）'],['rewards[].category','string','grouping key','分组键'],['rewards[].badge','string/null','hot / new / null','hot / new / null'],['rewards[].showOnHome','bool','display hint','展示提示']],
       note:['Empty rewards = nothing configured for that group (not an error).','rewards 为空 = 该组未配置（非错误）。'] },
     getPoint:{ ep:'POST /app/point/getPoint',
       purpose:["The client's coin balance. Logged-in only — a guest has no balance.",'客户的 Coin 余额。仅限已登录 —— 游客没有余额。'],
