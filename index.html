@@ -563,27 +563,27 @@ main{transition:margin-right .22s ease}
           <div class="pnote"><span class="mark">2</span><span data-l="en"><code>expiring</code> — the part of <code>available</code> that expires within the next 10 days. <code>0</code> → hide the warning. The 10 days is fixed in the backend; do not compute it yourself.</span><span data-l="zh"><code>expiring</code> —— <code>available</code> 中 10 天内过期的部分。<code>0</code> → 隐藏提醒。10 天由后端固定，不要自行计算。</span></div>
         </div>
         <div class="note"><span data-l="en"><b><code>pending</code> — ignore it.</b> The response also carries <code>pending</code>: trading coins not credited yet (HSB's trading task). Do not show it and do not add it to <code>available</code>. Such coins appear in the lists only once they are credited.</span><span data-l="zh"><b><code>pending</code> —— 忽略。</b>响应中还有 <code>pending</code>：尚未发放的交易 Coin（HSB 的交易任务）。不要显示，也不要加进 <code>available</code>。这类 Coin 发放后才会出现在列表中。</span></div>
-        <div class="note"><span data-l="en"><b>vs <code>getPoint</code> (§1):</b> same balance, but <code>getPoint</code> reads a snapshot that the backend refreshes after lots expire, so right after an expiry the two can differ for a few minutes. On the Coins page use <code>coin/summary</code>.</span><span data-l="zh"><b>与 <code>getPoint</code>（§1）：</b>同一余额，但 <code>getPoint</code> 读取的是后端在批次过期后才刷新的快照，因此刚过期时两者可能有几分钟不一致。Coin 页请用 <code>coin/summary</code>。</span></div>
+        <div class="note"><span data-l="en"><b>vs <code>getPoint</code> (§1):</b> same balance, but <code>getPoint</code> reads a snapshot that the backend refreshes after lots expire, so right after an expiry the two can differ for a few minutes. On the Coins page use <code>coin/summary</code>.<br><b>Not logged in:</b> every coin API needs the token — do not call them for a guest; show a log-in prompt instead (as HSB does).</span><span data-l="zh"><b>与 <code>getPoint</code>（§1）：</b>同一余额，但 <code>getPoint</code> 读取的是后端在批次过期后才刷新的快照，因此刚过期时两者可能有几分钟不一致。Coin 页请用 <code>coin/summary</code>。<br><b>未登录：</b>所有 Coin 接口都需要 token —— 游客不要调用，改为显示登录引导（与 HSB 一致）。</span></div>
         <div class="apidetail" id="detail-cbsum"></div>
       </div>
       <div class="story" data-s="cbavail">
         <p class="storyintro"><span data-l="en">List the lots the customer still holds — call <code>coin/listAvailable</code>. One row = one lot: the coins received from one source at one time.</span><span data-l="zh">列出客户仍持有的批次 —— 调 <code>coin/listAvailable</code>。一行 = 一个批次：一次从某个来源获得的 Coin。</span></p>
         <div class="dsec"><span data-l="en">API mapping</span><span data-l="zh">API 对应</span></div>
         <div class="pnotes">
-          <div class="pnote"><span class="mark">3</span><span data-l="en"><code>source</code> · <code>earnedOn</code> — row title: the source's label (Labels tab) · the day the coins reached the balance (<code>yyyy-MM-dd</code> in <code>tzMinutes</code>). For trading it is the day the coins were credited, <b>not</b> the trading day — often one day later.</span><span data-l="zh"><code>source</code> · <code>earnedOn</code> —— 行标题：来源文案（见文案对照）· Coin 到账日（按 <code>tzMinutes</code> 的 <code>yyyy-MM-dd</code>）。交易 Coin 是发放日，<b>不是</b>交易日 —— 通常晚一天。</span></div>
+          <div class="pnote"><span class="mark">3</span><span data-l="en"><code>source</code> · <code>earnedOn</code> — row title: the source's label (Labels tab) · the day the coins reached the balance (<code>yyyy-MM-dd</code> in <code>tzMinutes</code>). For trading it is the day the coins were credited, <b>not</b> the trading day — often one day later. For daily check-in paid per cycle it is the day the customer claimed the cycle, not each check-in day.</span><span data-l="zh"><code>source</code> · <code>earnedOn</code> —— 行标题：来源文案（见文案对照）· Coin 到账日（按 <code>tzMinutes</code> 的 <code>yyyy-MM-dd</code>）。交易 Coin 是发放日，<b>不是</b>交易日 —— 通常晚一天。按周期领取的每日签到 Coin 是领取日，不是各签到日。</span></div>
           <div class="pnote"><span class="mark">4</span><span data-l="en"><code>expiresAt</code> — "Expires {date}" (ISO-8601 UTC → your <code>tzMinutes</code>). <code>expiringSoon: true</code> (coins left and expiry within 10 days) → amber with a clock.</span><span data-l="zh"><code>expiresAt</code> —— 「{date} 过期」（ISO-8601 UTC → 按 <code>tzMinutes</code> 显示）。<code>expiringSoon: true</code>（有余额且 10 天内过期）→ 琥珀色加时钟图标。</span></div>
           <div class="pnote"><span class="mark">5</span><span data-l="en"><code>total</code> — coins the lot received ("Earned", lighter).</span><span data-l="zh"><code>total</code> —— 该批次获得的 Coin（「获得」，浅色）。</span></div>
           <div class="pnote"><span class="mark">6</span><span data-l="en"><code>remaining</code> — coins left in the lot ("Remain", the main figure).</span><span data-l="zh"><code>remaining</code> —— 该批次剩余 Coin（「剩余」，主数字）。</span></div>
           <div class="pnote"><span class="mark">7</span><span data-l="en"><code>status</code> — <code>active</code> (coins left) or <code>used</code> (all spent, not expired yet): a muted row, listed after the active lots.</span><span data-l="zh"><code>status</code> —— <code>active</code>（有余额）或 <code>used</code>（已用完但未过期）：置灰行，排在有余额的批次之后。</span></div>
         </div>
-        <div class="note"><span data-l="en"><b>Order:</b> show the rows as returned — lots with coins left first, soonest expiry first; used lots last. Coins are spent soonest-expiry first (HSB writes "Coins expiring soonest are used first."). This tab has no date filter; page with <code>pageNo</code> / <code>pageSize</code>. A trading lot can still grow on the day it is credited (more releases go into the same lot), so re-call when the page opens.</span><span data-l="zh"><b>顺序：</b>按返回顺序显示 —— 有余额的批次在前，最早过期的在前；已用完的在最后。Coin 按最早过期先扣（HSB 文案：「最早过期的 Coin 优先使用」）。此标签无日期筛选；用 <code>pageNo</code> / <code>pageSize</code> 分页。交易批次在发放当天可能继续增加（同一批次多次发放），打开页面时请重新调用。</span></div>
+        <div class="note"><span data-l="en"><b>Order:</b> show the rows as returned — lots with coins left first, soonest expiry first; used lots last. Coins are spent soonest-expiry first (HSB writes "Coins expiring soonest are used first."). HSB puts the used lots in a separate block titled "Fully used" and shows "Coins expiring soonest are used first." at the top of the tab. This tab has no date filter; page with <code>pageNo</code> / <code>pageSize</code> and load the next page as the user scrolls (HSB adds rows at the end of the list, with a "Couldn’t load more." retry row on error). A trading lot can still grow on the day it is credited (more releases go into the same lot), so re-call when the page opens.<br><b>Empty states (HSB text):</b> Available "No available coins." · Expired "No expired coins in this period." · History "No activity in this period."<br><b>HSB-only:</b> HSB marks today's trading lot "Earning today" using its trading task API — skip it unless your group has a trading task.</span><span data-l="zh"><b>顺序：</b>按返回顺序显示 —— 有余额的批次在前，最早过期的在前；已用完的在最后。Coin 按最早过期先扣（HSB 文案：「最早过期的 Coin 优先使用」）。HSB 把已用完的批次放在单独的「已用完」区块，并在标签顶部显示「最早过期的 Coin 优先使用」。此标签无日期筛选；用 <code>pageNo</code> / <code>pageSize</code> 分页，用户滚动到底时加载下一页（HSB 在列表末尾追加，出错时显示「加载失败」重试行）。交易批次在发放当天可能继续增加（同一批次多次发放），打开页面时请重新调用。<br><b>空状态（HSB 文案）：</b>可用「No available coins.」· 已过期「No expired coins in this period.」· 记录「No activity in this period.」<br><b>仅 HSB：</b>HSB 会用交易任务接口把今天的交易批次标为「Earning today」—— 你们的客户组没有交易任务就忽略。</span></div>
         <div class="apidetail" id="detail-cbavail"></div>
       </div>
       <div class="story" data-s="cbexp">
         <p class="storyintro"><span data-l="en">List the lots that have expired — call <code>coin/listExpired</code> with a date range on the <b>expiry date</b>.</span><span data-l="zh">列出已过期的批次 —— 调 <code>coin/listExpired</code>，日期范围按<b>过期日</b>筛选。</span></p>
         <div class="dsec"><span data-l="en">API mapping</span><span data-l="zh">API 对应</span></div>
         <div class="pnotes">
-          <div class="pnote"><span class="mark">8</span><span data-l="en">Date filter — <code>from</code> / <code>to</code> (<code>yyyy-MM-dd</code> in <code>tzMinutes</code>). Not sent = the last 7 days; at most 30 days; a <code>to</code> after today is cut to today. HSB offers "Last 7 days" / "Last 30 days" / a custom range. <code>result.range</code> echoes the range used.</span><span data-l="zh">日期筛选 —— <code>from</code> / <code>to</code>（按 <code>tzMinutes</code> 的 <code>yyyy-MM-dd</code>）。不传 = 最近 7 天；最多 30 天；<code>to</code> 晚于今天会被截到今天。HSB 提供「近7天」/「近30天」/ 自定义。<code>result.range</code> 回显实际范围。</span></div>
+          <div class="pnote"><span class="mark">8</span><span data-l="en">Date filter — <code>from</code> / <code>to</code> (<code>yyyy-MM-dd</code> in <code>tzMinutes</code>). Not sent = the last 7 days; at most 30 days; a <code>to</code> after today is cut to today. HSB offers "Last 7 days" / "Last 30 days" / a custom range ("You can select up to 30 days."). <code>result.range</code> echoes the range used.</span><span data-l="zh">日期筛选 —— <code>from</code> / <code>to</code>（按 <code>tzMinutes</code> 的 <code>yyyy-MM-dd</code>）。不传 = 最近 7 天；最多 30 天；<code>to</code> 晚于今天会被截到今天。HSB 提供「近7天」/「近30天」/ 自定义。<code>result.range</code> 回显实际范围。</span></div>
           <div class="pnote"><span class="mark">9</span><span data-l="en"><code>expiredAt</code> — "Expired {date}". The title is <code>source</code> · <code>earnedOn</code>, as in Available.</span><span data-l="zh"><code>expiredAt</code> —— 「{date} 已过期」。标题同可用：<code>source</code> · <code>earnedOn</code>。</span></div>
           <div class="pnote"><span class="mark">10</span><span data-l="en"><code>expired</code> — coins lost at expiry (the main figure; <code>total</code> = "Earned"). <code>0</code> = the lot was fully spent before it expired: still show the row, with 0 (as HSB does).</span><span data-l="zh"><code>expired</code> —— 过期时失效的 Coin（主数字；<code>total</code> =「获得」）。<code>0</code> = 该批次过期前已用完：仍显示该行，数值为 0（与 HSB 一致）。</span></div>
         </div>
@@ -598,7 +598,7 @@ main{transition:margin-right .22s ease}
           <div class="pnote"><span class="mark">13</span><span data-l="en"><code>happenedAt</code> — time of the movement (ISO-8601 UTC → local <code>HH:mm</code>).</span><span data-l="zh"><code>happenedAt</code> —— 发生时间（ISO-8601 UTC → 本地 <code>HH:mm</code>）。</span></div>
           <div class="pnote"><span class="mark">14</span><span data-l="en"><code>points</code> — signed: <code>+</code> coins in (green), <code>−</code> coins out.</span><span data-l="zh"><code>points</code> —— 带符号：<code>+</code> 进（绿色），<code>−</code> 出。</span></div>
         </div>
-        <div class="note"><span data-l="en"><b>One row per lot, never merged:</b> a redemption that takes coins from several lots comes as several <code>consume</code> rows with the same <code>happenedAt</code> (one per lot); a trading lot credited in several releases comes as several <code>earn</code> rows. Show the rows as returned and do not merge them on the device — rows have no id and a page can cut a group in two. The <code>expire</code> row is built from a lot that expired with coins left (one row per lot); a lot spent before expiry has no <code>expire</code> row.</span><span data-l="zh"><b>每批次一行，不合并：</b>一次兑换从多个批次扣币时，返回多条 <code>happenedAt</code> 相同的 <code>consume</code> 行（每批次一行）；交易批次多次发放则有多条 <code>earn</code> 行。按返回显示，不要在端上合并 —— 行没有 id，分页可能把一组切成两半。<code>expire</code> 行由过期时仍有余额的批次生成（每批次一行）；过期前已用完的批次没有 <code>expire</code> 行。</span></div>
+        <div class="note"><span data-l="en"><b>One row per lot, never merged:</b> a redemption that takes coins from several lots comes as several <code>consume</code> rows with the same <code>happenedAt</code> (one per lot); a trading lot credited in several releases comes as several <code>earn</code> rows; one daily check-in claim covering several days comes as several <code>earn</code> rows (one lot per day) with the same <code>source</code>, <code>happenedAt</code> and often the same <code>points</code> — they look identical but are <b>not duplicates</b>. Show the rows as returned and do not merge them on the device — rows have no id and a page can cut a group in two. The <code>expire</code> row is built from a lot that expired with coins left (one row per lot); a lot spent before expiry has no <code>expire</code> row.</span><span data-l="zh"><b>每批次一行，不合并：</b>一次兑换从多个批次扣币时，返回多条 <code>happenedAt</code> 相同的 <code>consume</code> 行（每批次一行）；交易批次多次发放则有多条 <code>earn</code> 行；一次领取多天的每日签到会有多条 <code>earn</code> 行（每天一个批次），<code>source</code>、<code>happenedAt</code> 相同、<code>points</code> 往往也相同 —— 看似一样，但<b>不是重复</b>。按返回显示，不要在端上合并 —— 行没有 id，分页可能把一组切成两半。<code>expire</code> 行由过期时仍有余额的批次生成（每批次一行）；过期前已用完的批次没有 <code>expire</code> 行。</span></div>
         <div class="apidetail" id="detail-cbhist"></div>
       </div>
       <div class="story" data-s="cblabels">
@@ -680,7 +680,7 @@ main{transition:margin-right .22s ease}
 <li><b>R4</b> — Body <code>clientId</code> must match the token. Present-but-wrong token → 401 code <code>9</code> (re-login). Missing token on a login endpoint → HTTP 200 <code>"no auth"</code> (log in).</li>
 <li><b>R5</b> — Guest catalog must pass <code>clientGroup: "smarthsb_client"</code>; logged-in must <b>not</b> (ignored).</li>
 <li><b>R6</b> — <code>imageFileCode</code> is a file code, <b>not</b> a URL. Build the image URL via the file-view endpoint (§1) and load it in an <code>&lt;img&gt;</code>.</li>
-<li><b>R7</b> — Redemption is blocked <b>only</b> by the global blacklist. No "first deposit" / customer-type condition today; if Smart HSB needs one, that is a new backend change.</li>
+<li><b>R7</b> — A redemption needs a <b>first deposit</b>. A customer without one can still open the webview (<code>redeem/session</code>), see the balance and pick a gift, but the redemption is refused at confirmation inside TADA ("user no deposit") and no coins are taken. A blacklisted customer is refused earlier, at <code>redeem/session</code> (<code>ERROR_USER_BLACKLISTED</code>). Blocking customers without a deposit already at <code>redeem/session</code> would be a new backend change.</li>
 <li><b>R8</b> — After the webview closes, re-read balance and orders from the server.</li>
 <li><b>R9</b> — A guest (<code>clientId: 0</code>) cannot call <code>redeem/session</code>.</li>
 <li><b>R10</b> — Send <code>x-auth-key</code> (or <code>x-altcha-key</code>). Missing both → <code>ERROR_EMPTY_AUTH</code>.</li>
@@ -690,7 +690,7 @@ main{transition:margin-right .22s ease}
 <li><b>R14</b> — Use <code>serverTime</code> (not the device clock) as the base of the countdown — tick locally, re-sync on every call — and show dates in <code>program.tzMinutes</code>.</li>
 <li><b>R15</b> — Coins are not instant: after sign-up, KYC approval or the first deposit the card turns <code>processing</code>, then <code>done</code> — or <code>not_eligible</code> if the checks fail — usually within a few minutes. Re-call the API when the page opens or on pull-to-refresh — this API never pushes.</li>
 <li><b>R16</b> — Coins page: send the <b>same</b> <code>tzMinutes</code> to <code>coin/listAvailable</code>, <code>coin/listExpired</code> and <code>coin/ledger</code>, and show dates in it — otherwise one lot shows on different days in different tabs.</li>
-<li><b>R17</b> — Show coin rows exactly as returned, page by page. Never merge, de-duplicate or re-sort them on the device: rows have no id, and one redemption or one trading day can be several rows split across pages. Merging is a backend change.</li>
+<li><b>R17</b> — Show coin rows exactly as returned, page by page. Never merge, de-duplicate or re-sort them on the device: rows have no id, and one redemption, one trading day or one daily check-in claim covering several days can be several rows — identical-looking rows are not duplicates — split across pages. Merging is a backend change.</li>
 <li><b>R18</b> — Ignore <code>coin/summary.pending</code>: do not show it, do not add it to <code>available</code>.</li>
 <li><b>R19</b> — New values can appear: an unknown <code>source</code> → a generic label; an unknown <code>type</code> → skip the row. Never fail the page.</li>
 <li><b>R20</b> — Expired and History take a date range: <code>to − from</code> ≤ 30 days (else <code>RANGE_TOO_LONG</code>), omitted = last 7 days, a <code>to</code> after today is cut to today. Available has no range.</li>
@@ -767,7 +767,7 @@ main{transition:margin-right .22s ease}
 <li><b>R4</b> —— 请求体 <code>clientId</code> 必须与 token 一致。有但错误的 token → 401 code <code>9</code>（重新登录）。登录型接口缺 token → HTTP 200 <code>"no auth"</code>（去登录）。</li>
 <li><b>R5</b> —— 游客 catalog 必须传 <code>clientGroup: "smarthsb_client"</code>；已登录<b>不要</b>传（被忽略）。</li>
 <li><b>R6</b> —— <code>imageFileCode</code> 是文件码，<b>不是</b> URL。用文件接口拼成图片 URL（见 §1），再用 <code>&lt;img&gt;</code> 加载。</li>
-<li><b>R7</b> —— 兑换<b>只</b>被全局黑名单拦截。目前没有「首次入金」/ 客户类型条件；若需要，属于新的后端改动。</li>
+<li><b>R7</b> —— 兑换需要<b>已首次入金</b>。未入金的客户仍可打开 WebView（<code>redeem/session</code>）、看到余额并选择礼品，但在 TADA 内确认时会被拒绝（"user no deposit"），不扣 Coin。黑名单客户更早被拦截：在 <code>redeem/session</code> 返回 <code>ERROR_USER_BLACKLISTED</code>。若要在 <code>redeem/session</code> 就拦截未入金客户，属于新的后端改动。</li>
 <li><b>R8</b> —— WebView 关闭后，从服务端重新读取余额与订单。</li>
 <li><b>R9</b> —— 游客（<code>clientId: 0</code>）不能调 <code>redeem/session</code>。</li>
 <li><b>R10</b> —— 发送 <code>x-auth-key</code>（或 <code>x-altcha-key</code>）。两者都缺 → <code>ERROR_EMPTY_AUTH</code>。</li>
@@ -777,7 +777,7 @@ main{transition:margin-right .22s ease}
 <li><b>R14</b> —— 倒计时以 <code>serverTime</code> 为基准（不用设备时间）—— 本地计时，每次调用重新校准，日期按 <code>program.tzMinutes</code> 显示。</li>
 <li><b>R15</b> —— Coin 不是即时到账：注册、KYC 审核通过或首次入金后，卡片先变 <code>processing</code>，通常几分钟内变 <code>done</code>（未通过校验则变 <code>not_eligible</code>）。页面打开或下拉刷新时重新调接口 —— 此接口不会推送。</li>
 <li><b>R16</b> —— Coin 页：<code>coin/listAvailable</code>、<code>coin/listExpired</code>、<code>coin/ledger</code> 传<b>同一个</b> <code>tzMinutes</code>，并按它显示日期 —— 否则同一批次在不同标签显示的日期不同。</li>
-<li><b>R17</b> —— Coin 行按返回原样逐页显示。不要在端上合并、去重或重排：行没有 id，一次兑换或一个交易日可能是多行且被分页切开。合并属于后端改动。</li>
+<li><b>R17</b> —— Coin 行按返回原样逐页显示。不要在端上合并、去重或重排：行没有 id，一次兑换、一个交易日或一次领取多天的每日签到都可能是多行（看似相同的行并非重复）且被分页切开。合并属于后端改动。</li>
 <li><b>R18</b> —— 忽略 <code>coin/summary.pending</code>：不显示，也不加进 <code>available</code>。</li>
 <li><b>R19</b> —— 可能出现新取值：未知 <code>source</code> → 通用文案；未知 <code>type</code> → 跳过该行。页面不得报错。</li>
 <li><b>R20</b> —— 已过期与记录带日期范围：<code>to − from</code> ≤ 30 天（否则 <code>RANGE_TOO_LONG</code>），不传 = 最近 7 天，<code>to</code> 晚于今天会截到今天。可用列表无日期范围。</li>
@@ -835,7 +835,7 @@ main{transition:margin-right .22s ease}
   <div class="flowbox" role="dialog" aria-modal="true" aria-label="How to visit Coins">
     <button class="flowx" type="button" data-close aria-label="Close">&times;</button>
     <div class="flowtitle"><span data-l="en">How to visit Coins</span><span data-l="zh">如何进入 Coin 页</span></div>
-    <div class="flowsub"><span data-l="en">The coin balance on the Rewards home is the entry point to the Coins screen (as in HSB).</span><span data-l="zh">积分商城首页的 Coin 余额是进入 Coin 页的入口（与 HSB 一致）。</span></div>
+    <div class="flowsub"><span data-l="en">The coin balance on the Rewards home is the entry point to the Coins screen. HSB also opens it from a "Coins" tab in the bottom bar and from the back button of Redemption history; the Coins screen links to Redemption history (§2).</span><span data-l="zh">积分商城首页的 Coin 余额是进入 Coin 页的入口。HSB 另有底部导航的「金币」标签，以及兑换记录页的返回按钮；Coin 页也有按钮跳到兑换记录（§2）。</span></div>
     <div class="flowstage">
       <div class="flowcol"><div class="flowcap"><span data-l="en">Screen 1 · Rewards home</span><span data-l="zh">屏幕 1 · 积分商城首页</span></div><div class="miniphone" id="fc-s1"></div></div>
       <div class="flowcol"><div class="flowcap"><span data-l="en">Screen 4 · Coins</span><span data-l="zh">屏幕 4 · Coin</span></div><div class="miniphone" id="fc-s4"></div></div>
@@ -1235,7 +1235,7 @@ main{transition:margin-right .22s ease}
   var CB_TZ = 420, CB_NOW = "2026-12-07T03:00:00Z";
   var CB_SUM = { available:12500, expiring:1500, pending:0 };
   var CB_AVAIL = [
-    { source:"daily_checkin", earnedOn:"2026-11-20", tzMinutes:420, total:1500, remaining:1500, status:"active", creditAt:"2026-11-20T02:00:00Z", expiresAt:"2026-12-14T16:59:59Z", expiringSoon:true },
+    { source:"daily_checkin", earnedOn:"2026-12-07", tzMinutes:420, total:1500, remaining:1500, status:"active", creditAt:"2026-12-07T02:00:00Z", expiresAt:"2026-12-14T16:59:59Z", expiringSoon:true },
     { source:"trading", earnedOn:"2026-12-02", tzMinutes:420, total:4000, remaining:3000, status:"active", creditAt:"2026-12-01T17:05:00Z", expiresAt:"2027-01-01T16:59:59Z", expiringSoon:false },
     { source:"newbie", earnedOn:"2026-12-05", tzMinutes:420, total:3000, remaining:3000, status:"active", creditAt:"2026-12-05T02:10:00Z", expiresAt:"2027-02-03T16:59:59Z", expiringSoon:false },
     { source:"adjust", earnedOn:"2026-12-06", tzMinutes:420, total:5000, remaining:5000, status:"active", creditAt:"2026-12-06T03:20:00Z", expiresAt:"2027-06-04T16:59:59Z", expiringSoon:false },
@@ -1246,11 +1246,12 @@ main{transition:margin-right .22s ease}
     { source:"trading", earnedOn:"2026-11-03", total:2500, expired:0, expiredAt:"2026-12-03T16:59:59Z" }
   ];
   var CB_LEDGER = [
+    { happenedAt:"2026-12-07T02:00:00Z", date:"2026-12-07", type:"earn", source:"daily_checkin", points:1500 },
+    { happenedAt:"2026-12-06T07:45:00Z", date:"2026-12-06", type:"consume", source:"redeem", points:-2000 },
+    { happenedAt:"2026-12-06T07:45:00Z", date:"2026-12-06", type:"consume", source:"redeem", points:-1000 },
     { happenedAt:"2026-12-06T03:20:00Z", date:"2026-12-06", type:"adjust_positive", source:"adjust", points:5000 },
     { happenedAt:"2026-12-05T16:59:59Z", date:"2026-12-05", type:"expire", source:"daily_checkin", points:-400 },
     { happenedAt:"2026-12-05T02:10:00Z", date:"2026-12-05", type:"earn", source:"newbie", points:3000 },
-    { happenedAt:"2026-12-04T07:45:00Z", date:"2026-12-04", type:"consume", source:"redeem", points:-2000 },
-    { happenedAt:"2026-12-04T07:45:00Z", date:"2026-12-04", type:"consume", source:"redeem", points:-1000 },
     { happenedAt:"2026-12-02T10:05:00Z", date:"2026-12-02", type:"earn", source:"trading", points:1500 },
     { happenedAt:"2026-12-01T17:05:00Z", date:"2026-12-02", type:"earn", source:"trading", points:2500 }
   ];
@@ -1274,14 +1275,17 @@ main{transition:margin-right .22s ease}
          (CB_SUM.expiring>0 ? '<div class="cbwarn">⏱ '+t(fmt(CB_SUM.expiring)+' coins expire within 10 days', fmt(CB_SUM.expiring)+' Coin 将在 10 天内过期')+mk(2,'cbsum')+'</div>' : '')+'</div>';
     h += '<div class="cbtabs"><span'+(tab==='avail'?' class="on"':'')+'>'+t('Available','可用')+'</span><span'+(tab==='exp'?' class="on"':'')+'>'+t('Expired','已过期')+'</span><span'+(tab==='hist'?' class="on"':'')+'>'+t('History','记录')+'</span></div>';
     if(tab==='avail'){
-      h += '<div class="cblist">'+CB_AVAIL.map(function(l,i){
+      h += '<div class="cbfoot" style="margin:0 4px 8px;text-align:left">'+t('Coins expiring soonest are used first.','最早过期的 Coin 优先使用。')+'</div>';
+      var cbRow = function(l,i){
         var soon = l.status==='active' && l.expiringSoon;
         return '<div class="cbrow'+(l.status==='used'?' muted':'')+'"><div><div class="cbl1">'+cbSrc(l.source)+' · '+cbDay(l.earnedOn)+(i===1?mk(3,'cbavail'):'')+'</div>'+
           '<div class="cbl2'+(soon?' soon':'')+'">'+(soon?'⏱ ':'')+t('Expires '+cbDate(l.expiresAt), cbDate(l.expiresAt)+' 过期')+(i===0?mk(4,'cbavail'):'')+'</div></div>'+
           '<div class="cbr"><div class="cbr1">'+t('Earned','获得')+' '+fmt(l.total)+(i===1?mk(5,'cbavail'):'')+'</div>'+
           '<div class="cbr2"><small>'+t('Remain','剩余')+'</small><span class="coin"></span>'+fmt(l.remaining)+(i===1?mk(6,'cbavail'):'')+(l.status==='used'?mk(7,'cbavail'):'')+'</div></div></div>';
-      }).join('')+'</div>';
-      h += '<div class="cbfoot">'+t('Coins expiring soonest are used first.','最早过期的 Coin 优先使用。')+'</div>';
+      };
+      var act = CB_AVAIL.filter(function(l){ return l.status!=='used'; }), used = CB_AVAIL.filter(function(l){ return l.status==='used'; });
+      h += '<div class="cblist">'+act.map(cbRow).join('')+'</div>';
+      if(used.length) h += '<div class="cbgrp">'+t('Fully used','已用完')+'</div><div class="cblist">'+used.map(function(l){ return cbRow(l, 99); }).join('')+'</div>';
     } else if(tab==='exp'){
       h += '<div class="cbchips"><span class="c on">'+t('Last 7 days','近7天')+'</span><span class="c">'+t('Last 30 days','近30天')+'</span><span class="c">'+t('Custom','自定义')+'</span>'+mk(8,'cbexp')+'</div>';
       h += '<div class="cblist">'+CB_EXP.map(function(l,i){
@@ -1295,7 +1299,7 @@ main{transition:margin-right .22s ease}
       var groups = [], seen = {};
       CB_LEDGER.forEach(function(e){ if(cbLabel(e)===null) return; if(!seen[e.date]){ seen[e.date] = []; groups.push(e.date); } seen[e.date].push(e); });
       groups.forEach(function(d, gi){
-        h += '<div class="cbgrp">'+cbDay(d)+(gi===0?mk(11,'cbhist'):'')+'</div><div class="cblist">'+seen[d].map(function(e, i){
+        h += '<div class="cbgrp">'+(d===cbLocal(CB_NOW).slice(0,10) ? t('Today','今天') : cbDay(d))+(gi===0?mk(11,'cbhist'):'')+'</div><div class="cblist">'+seen[d].map(function(e, i){
           var first = gi===0 && i===0;
           return '<div class="cbrow"><div class="cbl1">'+cbLabel(e)+(first?mk(12,'cbhist'):'')+'<span class="cbtime">'+cbTime(e.happenedAt)+'</span>'+(first?mk(13,'cbhist'):'')+'</div>'+
             '<div class="cbr2'+(e.points>0?' cbplus':'')+'">'+cbSigned(e.points)+(first?mk(14,'cbhist'):'')+'</div></div>';
@@ -1311,7 +1315,7 @@ main{transition:margin-right .22s ease}
       ['daily_checkin','Coins from the daily check-in task','每日签到任务的 Coin','Daily check-in','每日签到'],
       ['newbie','Coins from the Newbie missions (§3)','新手任务的 Coin（§3）','New user bonus','新手奖励'],
       ['adjust','Added or removed by the operator','运营手动增减','Adjustment','调整'],
-      ['redeem','Coins out to (or back from) a gift redemption — History only','兑换礼品扣除（或退还）的 Coin —— 仅出现在记录','Redeemed reward','兑换奖励'],
+      ['redeem','Coins out to (or back from) a gift redemption — History only','兑换礼品扣除（或退还）的 Coin —— 仅出现在记录','— (labelled by type: consume / refund)','—（按 type 显示：consume / refund）'],
       [t('any other value','其他任何取值'),'A task type added later (e.g. a lucky draw). Show a generic label; never fail the page.','以后新增的任务类型（如抽奖）。显示通用文案；页面不得报错。','—','—']
     ];
     var typ = [
@@ -1362,7 +1366,7 @@ main{transition:margin-right .22s ease}
   API_DETAILS.cbhist = { ep:'POST /app/point/coin/ledger',
     reqObj:{ clientId:7209001, timestamp:1796612400, from:"2026-12-01", to:"2026-12-07", pageNo:1, pageSize:20, tzMinutes:420 },
     reqC:['// from / to filter happenedAt; omit both = last 7 days','// from / to 按 happenedAt 筛选；都不传 = 最近 7 天'],
-    respObj:{ success:true, code:200, message:"", result:{ range:CB_RANGE, items:CB_LEDGER, pageNo:1, pageSize:20, total:7 } },
+    respObj:{ success:true, code:200, message:"", result:{ range:CB_RANGE, items:CB_LEDGER, pageNo:1, pageSize:20, total:8 } },
     req:CB_REQ.concat(CB_RANGEREQ, CB_PAGE),
     resp:[['result.range','object','{ from, to, tzMinutes } actually used','实际使用的 { from, to, tzMinutes }'],['result.items[].happenedAt','string','when it happened, ISO-8601 UTC','发生时间，ISO-8601 UTC'],['result.items[].date','string','yyyy-MM-dd of happenedAt in tzMinutes — group by it','happenedAt 按 tzMinutes 的 yyyy-MM-dd —— 按它分组'],['result.items[].type','string','earn / consume / refund / expire / adjust_positive / adjust_negative','earn / consume / refund / expire / adjust_positive / adjust_negative'],['result.items[].source','string','trading / daily_checkin / newbie / adjust / redeem …','trading / daily_checkin / newbie / adjust / redeem …'],['result.items[].points','number','signed: + in, − out','带符号：+ 进，− 出']].concat(CB_PAGERESP),
     errors:CB_RANGEERR.concat(CB_ERR),
