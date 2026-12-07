@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Smart HSB Redemption API</title>
+<title>Smart HSB Loyalty API</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Mock-driven dev doc, HSB house style (blue accent, neutral), EN/中文 toggle.
@@ -259,6 +259,43 @@ main{transition:margin-right .22s ease}
 .fapi code{font-size:11px}
 .fapi .arr{color:var(--muted)}
 .down{text-align:center;color:var(--muted);font-size:15px;padding:4px 0}
+
+/* ---- §3 Newbie Missions wireframe ---- */
+.s1[data-story="missions"] .story[data-s="missions"],.s1[data-story="guestm"] .story[data-s="guestm"],.s1[data-story="states"] .story[data-s="states"]{display:block}
+.s1[data-story="missions"] .mark[data-s="missions"],.s1[data-story="guestm"] .mark[data-s="guestm"]{display:inline-flex}
+#s3 .phone{min-height:560px}
+.tnc{border:0;background:none;color:var(--link);font:700 11.5px system-ui,sans-serif;text-decoration:underline;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:0}
+.nbhero{background:var(--brand-soft);border:1px solid var(--tint-line);border-radius:14px;padding:11px 12px;margin:0 4px 10px}
+.nbsum{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px}
+.nbsum .coin{width:13px;height:13px}
+.nbbar{height:7px;border-radius:5px;background:var(--panel);margin:9px 0 7px;overflow:hidden}
+.nbbar i{display:block;height:100%;background:var(--brand);border-radius:5px}
+.nbmeta{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.nbmeta span{display:inline-flex;align-items:center;gap:4px}
+.nbended{font-weight:700;color:var(--err)}
+.ncard{display:flex;gap:9px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 4px 8px;position:relative}
+.ncard.dim>.nicon,.ncard.dim>.nmid{opacity:.5}
+.ncard.focus{outline:2px dashed var(--badge);outline-offset:2px}
+.nicon{width:34px;height:34px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.nmid{flex:1;min-width:0}
+.ntitle{font-weight:700;font-size:12.5px;line-height:1.3;display:flex;align-items:center;gap:4px}
+.npts{display:flex;align-items:center;gap:4px;font-weight:800;font-size:12px;color:var(--brand);margin-top:3px}
+.npts .coin{width:11px;height:11px}
+.nsub{font-size:10.5px;color:var(--muted);margin-top:3px;display:flex;align-items:center;gap:4px}
+.nright{flex:none;display:flex;align-items:center;gap:4px}
+.nbtn{border:0;border-radius:16px;padding:6px 12px;font:700 11.5px system-ui,sans-serif;background:var(--brand);color:var(--brand-ink);white-space:nowrap}
+.nst{font:700 10px/1.3 system-ui,sans-serif;border:1px solid currentColor;border-radius:20px;padding:2px 8px;white-space:nowrap}
+.nst.done{color:var(--ok)} .nst.processing{color:var(--brand)} .nst.not_eligible,.nst.expired{color:var(--muted)}
+.nguest{font-size:11px;color:var(--muted);text-align:center;margin:8px 4px 0;display:flex;justify-content:center;align-items:center;gap:5px}
+.ntitle .mark,.npts .mark,.nsub .mark,.nright .mark,.nbsum .mark,.nbmeta .mark,.tnc .mark,.nguest .mark{box-shadow:none}
+.seg button{border-right:1px solid var(--tint-line)} .seg button:last-child{border-right:0}
+.mnb{background:var(--brand-soft);border-radius:8px;padding:5px 7px;margin-bottom:6px;font:800 9px system-ui}
+.mnbbar{height:4px;border-radius:3px;background:var(--panel);margin-top:4px;overflow:hidden}.mnbbar i{display:block;height:100%;width:30%;background:var(--brand)}
+.mnrow{display:flex;justify-content:space-between;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 6px;margin-bottom:5px;font:700 8.5px system-ui}
+.mnrow .stpill{font-size:7px;padding:1px 5px}
+.mmis{display:flex;gap:6px;margin-bottom:8px}
+.apidetail td:first-child{min-width:7.5em}
+.mmis span{flex:1;text-align:center;border:1px solid var(--tint-line);background:var(--brand-soft);color:var(--brand);border-radius:9px;padding:6px 2px;font:700 9px system-ui}
 </style>
 <style>img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -269,22 +306,23 @@ main{transition:margin-right .22s ease}
   <div class="toctitle"><span data-l="en">On this page</span><span data-l="zh">本页目录</span></div>
   <a href="#" data-sec="reward"><span data-l="en">1. Reward UI</span><span data-l="zh">1. 奖励 UI</span></a>
   <a href="#" data-sec="tx"><span data-l="en">2. Transaction history UI</span><span data-l="zh">2. 交易记录 UI</span></a>
-  <a href="#" data-sec="auth"><span data-l="en">3. Authentication</span><span data-l="zh">3. 鉴权</span></a>
-  <a href="#" data-sec="errors"><span data-l="en">4. Errors</span><span data-l="zh">4. 错误</span></a>
-  <a href="#" data-sec="rules"><span data-l="en">5. Rules</span><span data-l="zh">5. 易错点</span></a>
+  <a href="#" data-sec="newbie"><span data-l="en">3. Newbie Missions UI</span><span data-l="zh">3. 新手任务 UI</span></a>
+  <a href="#" data-sec="auth"><span data-l="en">4. Authentication</span><span data-l="zh">4. 鉴权</span></a>
+  <a href="#" data-sec="errors"><span data-l="en">5. Errors</span><span data-l="zh">5. 错误</span></a>
+  <a href="#" data-sec="rules"><span data-l="en">6. Rules</span><span data-l="zh">6. 易错点</span></a>
 </nav>
 <div class="doc">
 <div class="top">
   <div>
-    <h1><span data-l="en">Smart HSB — TADA Redemption API</span><span data-l="zh">Smart HSB — TADA 兑换 API</span></h1>
-    <div class="ver" data-l="en">For the Smart HSB team · draft 2026-11-30</div>
-    <div class="ver" data-l="zh">面向 Smart HSB 团队 · 草稿 2026-11-30</div>
+    <h1><span data-l="en">Smart HSB — Loyalty API</span><span data-l="zh">Smart HSB — 积分 API</span></h1>
+    <div class="ver" data-l="en">For the Smart HSB team · TADA redemption 2026-11-30 · Newbie Missions added 2026-12-07</div>
+    <div class="ver" data-l="zh">面向 Smart HSB 团队 · TADA 兑换 2026-11-30 · 新增新手任务 2026-12-07</div>
   </div>
   <div class="langsw" role="group" aria-label="Language"><button data-set="en" type="button">English</button><button data-set="zh" type="button">中文</button></div>
 </div>
 
-<p class="lede" data-l="en">This guide shows the Smart HSB team how to build their own gift-display page and open the TADA platform webview so customers can redeem gifts.</p>
-<p class="lede" data-l="zh">本文档指导 Smart HSB 团队自建礼品展示页，并打开 TADA 平台的 WebView 让客户兑换礼品。</p>
+<p class="lede" data-l="en">This guide shows the Smart HSB team how to build their own loyalty screens: a gift-display page that opens the TADA platform webview so customers can redeem gifts (§1–§2), and a Newbie Missions page where new customers earn coins for signing up, passing KYC and making their first deposit (§3).</p>
+<p class="lede" data-l="zh">本文档指导 Smart HSB 团队自建积分页面：礼品展示页并打开 TADA 平台的 WebView 让客户兑换礼品（§1–§2）；以及新手任务页，新客户完成注册、KYC 审核通过、首次入金即可获得 Coin（§3）。</p>
 
 <h2 class="sec" data-sec="reward" style="border-top:0"><span data-l="en">1. Reward UI</span><span data-l="zh">1. 奖励 UI</span></h2>
 <p data-l="en">A UI that shows the reward list to attract users. It can be configured from Smart CRM and customized for Smart HSB. It is <b>optional</b> — build it or not. Use the three tabs below to step through each call.</p>
@@ -399,18 +437,75 @@ main{transition:margin-right .22s ease}
 </div>
 </div>
 
+<h2 class="sec" data-sec="newbie" style="margin-top:36px"><span data-l="en">3. Newbie Missions UI</span><span data-l="zh">3. 新手任务 UI</span></h2>
+<p data-l="en">A page that shows new customers the coins they can earn for three missions: sign up, pass KYC verification, make the first deposit. The backend credits the coins on its own — this page only <b>displays</b> the progress; it never triggers a credit. Use the three tabs below to step through each call.</p>
+<p data-l="zh">向新客户展示三个任务可获得的 Coin：注册、KYC 审核通过、首次入金。Coin 由后端自动发放 —— 此页只负责<b>展示</b>进度，不会触发发放。用下面三个标签逐个查看。</p>
+
+<div class="s1" id="s3" data-story="missions">
+<div class="stage">
+  <div class="stageleft">
+    <div class="wflabel"><span data-l="en">Wireframe example</span><span data-l="zh">线框示例</span></div>
+    <div class="phone" id="nbphone"></div>
+  </div>
+  <div class="stageright">
+    <div class="storybar">
+      <button class="storytab" data-story="missions" type="button"><span data-l="en">Missions</span><span data-l="zh">任务进度</span></button>
+      <button class="storytab" data-story="guestm" type="button"><span data-l="en">Guest preview</span><span data-l="zh">游客预览</span></button>
+      <button class="storytab" data-story="states" type="button"><span data-l="en">Card states</span><span data-l="zh">卡片状态</span></button>
+    </div>
+    <div class="panelbody">
+      <div class="story" data-s="missions">
+        <p class="storyintro"><span data-l="en">Show the logged-in customer's missions and progress — call <code>newbieTask/get</code> each time the page opens.</span><span data-l="zh">展示已登录客户的任务与进度 —— 每次打开页面都调 <code>newbieTask/get</code>。</span></p>
+        <button class="howbtn" type="button" data-flow="flowMissions"><span class="q">?</span><span data-l="en">How to visit Missions?</span><span data-l="zh">如何进入新手任务？</span></button>
+        <div class="dsec"><span data-l="en">API mapping</span><span data-l="zh">API 对应</span></div>
+        <div class="pnotes">
+          <div class="pnote"><span class="mark">1</span><span data-l="en"><code>earnedPoint</code> / <code>totalPoint</code> — coins received so far / coins on offer (sum of the cards shown).</span><span data-l="zh"><code>earnedPoint</code> / <code>totalPoint</code> —— 已获得 / 可获得的 Coin（所示卡片之和）。</span></div>
+          <div class="pnote"><span class="mark">2</span><span data-l="en">Countdown — <code>program.periodTo</code> − <code>serverTime</code>; tick it locally from <code>serverTime</code> and re-sync on every call. Show dates in <code>program.tzMinutes</code> (420 = GMT+7). When <code>program.ended</code> is <code>true</code>, show "Campaign ended" instead (see Card states).</span><span data-l="zh">倒计时 —— <code>program.periodTo</code> − <code>serverTime</code>；以 <code>serverTime</code> 为起点本地计时，每次调用重新校准。日期按 <code>program.tzMinutes</code> 显示（420 = GMT+7）。<code>program.ended</code> 为 <code>true</code> 时改显示「活动已结束」（见卡片状态）。</span></div>
+          <div class="pnote"><span class="mark">3</span><span data-l="en"><code>program.termsUrl</code> — full URL of the T&amp;C PDF; open it as is. <code>null</code> = hide the T&amp;C link.</span><span data-l="zh"><code>program.termsUrl</code> —— 条款 PDF 的完整 URL，直接打开。<code>null</code> = 隐藏条款链接。</span></div>
+          <div class="pnote"><span class="mark">4</span><span data-l="en"><code>tasks[].eventType</code> + <code>tasks[].point</code> — one card per item: <code>signup</code> / <code>kyc</code> / <code>ftd</code> (first deposit) → your own title; <code>point</code> = coins for that mission.</span><span data-l="zh"><code>tasks[].eventType</code> + <code>tasks[].point</code> —— 每项一张卡：<code>signup</code> / <code>kyc</code> / <code>ftd</code>（首次入金）→ 你们自己的标题；<code>point</code> = 该任务的 Coin。</span></div>
+          <div class="pnote"><span class="mark">5</span><span data-l="en"><code>tasks[].status</code> — drives the right side of the card (badge or button). <code>todo</code> → a button to <b>your own</b> KYC / deposit screen. All values in Card states.</span><span data-l="zh"><code>tasks[].status</code> —— 决定卡片右侧（标签或按钮）。<code>todo</code> → 跳到<b>你们自己</b>的 KYC / 入金页面的按钮。全部取值见卡片状态。</span></div>
+          <div class="pnote"><span class="mark">6</span><span data-l="en"><code>tasks[].pointExpirationTime</code> — when the coins of a <code>done</code> card expire (<code>issueTime</code> = when they were credited). Both are <code>null</code> unless <code>done</code>.</span><span data-l="zh"><code>tasks[].pointExpirationTime</code> —— <code>done</code> 卡片所得 Coin 的过期时间（<code>issueTime</code> = 发放时间）。非 <code>done</code> 时两者都为 <code>null</code>。</span></div>
+          <div class="pnote"><span class="mark">7</span><span data-l="en"><code>program.pointExpirationWindow</code> — days the coins stay valid after they are credited.</span><span data-l="zh"><code>program.pointExpirationWindow</code> —— Coin 发放后的有效天数。</span></div>
+        </div>
+        <div class="note"><span data-l="en"><b>No missions:</b> when <code>newbieTask</code> is <code>false</code> the result has no other field — hide the Missions entry and the page (not an error). This is the case for a customer outside the campaign, before it starts, more than 7 days after it ends, blocked by the loyalty blacklist, or with <b>no mission left to show</b> — e.g. an existing customer who signed up, passed KYC and deposited before the campaign, was already rewarded in an earlier campaign, or whose missions were switched off. Most existing customers fall here; this is expected, not a bug. The coins also appear in the balance from <code>getPoint</code> (§1) with no extra work.</span><span data-l="zh"><b>无任务：</b><code>newbieTask</code> 为 <code>false</code> 时结果中无其他字段 —— 隐藏新手任务入口与页面（非错误）。适用于：客户不在活动范围、活动未开始、活动结束超过 7 天、被积分黑名单拦截，或<b>没有可显示的任务</b> —— 例如老客户在活动前已完成注册、KYC 与入金，已在之前的活动领过奖励，或任务被关闭。大部分现有客户属于此类；这是预期行为，不是错误。所得 Coin 也会自动计入 <code>getPoint</code>（§1）的余额，无需额外处理。</span></div>
+        <div class="apidetail" id="detail-newbie"></div>
+      </div>
+      <div class="story" data-s="guestm">
+        <p class="storyintro"><span data-l="en">Before login, show what a new customer can earn — call <code>guest/newbieTask/get</code> with your client group.</span><span data-l="zh">登录前，展示新客户可获得的奖励 —— 带上你们的客户组调 <code>guest/newbieTask/get</code>。</span></p>
+        <div class="dsec"><span data-l="en">API mapping</span><span data-l="zh">API 对应</span></div>
+        <div class="pnotes">
+          <div class="pnote"><span class="mark">8</span><span data-l="en">Guest view — send <code>clientId: 0</code> and <code>clientGroup: "smarthsb_client"</code>, no token. Same response shape; every card is <code>todo</code> while the campaign runs (<code>expired</code> after it ends), <code>earnedPoint</code> is 0, and a mission switched off is not returned. Buttons lead to sign-up / login.</span><span data-l="zh">游客视图 —— 传 <code>clientId: 0</code> 与 <code>clientGroup: "smarthsb_client"</code>，不带 token。响应结构相同；活动进行中每张卡都是 <code>todo</code>（活动结束后为 <code>expired</code>），<code>earnedPoint</code> 为 0，已关闭的任务不返回。按钮引导注册 / 登录。</span></div>
+        </div>
+        <div class="note"><span data-l="en"><b>After login</b> call <code>newbieTask/get</code> instead: the real status of each card (eligibility, done, expired) is only known for a logged-in customer.</span><span data-l="zh"><b>登录后</b>改调 <code>newbieTask/get</code>：每张卡的真实状态（资格、已完成、已过期）只有登录后才能得知。</span></div>
+        <div class="apidetail" id="detail-guestm"></div>
+      </div>
+      <div class="story" data-s="states">
+        <p class="storyintro"><span data-l="en">Each card shows one <code>tasks[].status</code>. Pick a value to see the KYC card change in the wireframe.</span><span data-l="zh">每张卡对应一个 <code>tasks[].status</code>。选一个取值，查看线框中 KYC 卡片的变化。</span></p>
+        <div class="sim" style="margin-top:4px;margin-bottom:12px">
+          <div class="lab"><span data-l="en">Status of the KYC card</span><span data-l="zh">KYC 卡片状态</span></div>
+          <div class="seg" id="nbseg" style="flex-wrap:wrap">
+            <button type="button" data-st="todo">todo</button><button type="button" data-st="processing">processing</button><button type="button" data-st="done">done</button><button type="button" data-st="not_eligible">not_eligible</button><button type="button" data-st="expired">expired</button><button type="button" data-st="ended">program.ended</button>
+          </div>
+        </div>
+        <div id="nbstatetbl"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
 <!-- ============================= ENGLISH ============================= -->
 <div data-l="en">
 
-<h2 class="sec" data-sec="auth">3. Authentication, headers, envelope</h2>
-<h3>3.1 Base URL</h3>
+<h2 class="sec" data-sec="auth">4. Authentication, headers, envelope</h2>
+<h3>4.1 Base URL</h3>
 <div class="tablewrap"><table>
 <tr><th>Environment</th><th><code>{BASE}</code></th></tr>
 <tr><td>UAT</td><td><code>https://hsb.gwtrader.net</code></td></tr>
 <tr><td>Production</td><td><code>https://apiv1.gwtrader.net</code></td></tr>
 </table></div>
 <p>Path prefix: <b><code>{BASE}/pointSys/app/point/...</code></b> — use this for all point APIs.</p>
-<h3>3.2 Auth (same as your existing HSB calls)</h3>
+<h3>4.2 Auth (same as your existing HSB calls)</h3>
 <ul>
 <li>Log in via your existing <code>signin</code>; keep <code>clientId</code>, the <code>token</code> (JWT) and its expiry.</li>
 <li>Required headers:
@@ -420,31 +515,33 @@ main{transition:margin-right .22s ease}
   <li><code>Content-Type: application/json</code>.</li>
   </ul></li>
 <li>Always put <code>clientId</code> in the <b>body</b> (do not rely on the <code>x-client-id</code> header).</li>
-<li>The body <code>clientId</code> must be the same client as the token; a wrong / expired / mismatched token → HTTP 401 code <code>9</code> (§4).</li>
+<li>The body <code>clientId</code> must be the same client as the token; a wrong / expired / mismatched token → HTTP 401 code <code>9</code> (§5).</li>
 </ul>
-<h3>3.3 Request body (common)</h3>
-<p>Every request is <b>POST</b> with a JSON body. Include at least <code>clientId</code> (number; <code>0</code> or omitted for a guest) and <code>timestamp</code> (current time in <b>seconds</b>, not milliseconds); each API adds its own fields (shown in its panel in §1–§2):</p>
+<h3>4.3 Request body (common)</h3>
+<p>Every request is <b>POST</b> with a JSON body. Include at least <code>clientId</code> (number; <code>0</code> or omitted for a guest) and <code>timestamp</code> (current time in <b>seconds</b>, not milliseconds); each API adds its own fields (shown in its panel in §1–§3):</p>
 <pre class="codeblk"><code>{ "clientId": 7209001, "timestamp": 1764000000 }</code></pre>
-<h3>3.4 Response envelope</h3>
+<h3>4.4 Response envelope</h3>
 <pre class="codeblk"><code>{ "success": true, "code": 200, "message": "", "result": { ... }, "timestamp": 1764000000 }</code></pre>
-<p>Success: <code>success = true</code>, <code>code = 200</code>, data in <code>result</code>. Failure: <code>success = false</code>, a <code>code</code> and a <code>message</code> (§4).</p>
+<p>Success: <code>success = true</code>, <code>code = 200</code>, data in <code>result</code>. Failure: <code>success = false</code>, a <code>code</code> and a <code>message</code> (§5).</p>
 
-<h2 class="sec" data-sec="errors">4. Errors</h2>
-<h3>4.1 Safe rule</h3>
+<h2 class="sec" data-sec="errors">5. Errors</h2>
+<h3>5.1 Safe rule</h3>
 <ul>
 <li><b>Business errors</b> — <code>code = 500</code>, fixed English <code>message</code> key (e.g. <code>ERROR_USER_BLACKLISTED</code>). Branch on the <b>message key</b>.</li>
 <li><b>Platform / parameter errors</b> — a numeric <code>code</code> (<code>4001</code>, <code>160</code>, <code>10</code>, <code>9</code>, <code>8</code>…) whose <code>message</code> changes with the <code>language</code> header. Branch on the <b>code</b>, never the text. Plain phrases ("no auth", "too many requests…", <code>ERROR_EMPTY_AUTH</code>) → generic.</li>
 <li>Only <b>HTTP 401 (code <code>9</code>)</b> is a real token failure → re-login. A <b>missing</b> token on a login-required endpoint → HTTP 200 <b>"no auth"</b> → log in. Every other failure is HTTP 200.</li>
 <li>Default: "please try again later" unless it is one of the keys / codes below.</li>
 </ul>
-<h3>4.2 Business errors (code 500 — branch on the message key)</h3>
+<h3>5.2 Business errors (code 500 — branch on the message key)</h3>
 <div class="tablewrap"><table>
 <tr><th>message key</th><th>Endpoint</th><th>Meaning</th><th>Your app</th></tr>
 <tr><td><code>ERROR_USER_BLACKLISTED</code></td><td>redeem/session</td><td>Client blocked from redeeming</td><td>"Not eligible to redeem"</td></tr>
 <tr><td><code>ERROR_TADA_UNAVAILABLE</code></td><td>redeem/session, order/detail</td><td>TADA did not respond</td><td>"Service busy, try again later"</td></tr>
 <tr><td><code>ERROR_ORDER_NOT_FOUND</code></td><td>order/detail</td><td>No such order</td><td>"Order not found"</td></tr>
+<tr><td><code>ERROR_CLIENT_ID_NOT_EXIST</code></td><td>newbieTask/get</td><td>No customer profile for this clientId</td><td>Hide Missions (same as <code>newbieTask: false</code>)</td></tr>
+<tr><td><code>ERROR_PARAMETER</code></td><td>guest/newbieTask/get</td><td><code>clientGroup</code> missing or empty (here code <code>500</code>, not <code>10</code>)</td><td>Fix the request: send <code>"smarthsb_client"</code></td></tr>
 </table></div>
-<h3>4.3 Platform / parameter errors (branch on the code)</h3>
+<h3>5.3 Platform / parameter errors (branch on the code)</h3>
 <div class="tablewrap"><table>
 <tr><th>code / signal</th><th>Meaning</th><th>Your app</th></tr>
 <tr><td>HTTP 401, code <code>9</code></td><td>Token wrong / expired / not this client</td><td>Re-login</td></tr>
@@ -456,7 +553,7 @@ main{transition:margin-right .22s ease}
 <tr><td><code>ERROR_EMPTY_AUTH</code> / "too many requests…" / "API not open yet"</td><td>No app key / rate-limited / endpoint disabled</td><td>Generic "try again later"</td></tr>
 </table></div>
 
-<h2 class="sec" data-sec="rules">5. Rules that are easy to get wrong</h2>
+<h2 class="sec" data-sec="rules">6. Rules that are easy to get wrong</h2>
 <ul>
 <li><b>R1</b> — Every endpoint is <b>POST</b>; a non-POST returns code <code>160</code>.</li>
 <li><b>R2</b> — <code>timestamp</code> is in <b>seconds</b> (code <code>8</code> otherwise).</li>
@@ -468,21 +565,26 @@ main{transition:margin-right .22s ease}
 <li><b>R8</b> — After the webview closes, re-read balance and orders from the server.</li>
 <li><b>R9</b> — A guest (<code>clientId: 0</code>) cannot call <code>redeem/session</code>.</li>
 <li><b>R10</b> — Send <code>x-auth-key</code> (or <code>x-altcha-key</code>). Missing both → <code>ERROR_EMPTY_AUTH</code>.</li>
+<li><b>R11</b> — Guest Missions: <code>clientId: 0</code> + <code>clientGroup: "smarthsb_client"</code>, no token. Missing group → <code>ERROR_PARAMETER</code>; a <code>clientId</code> &gt; 0 without a token → <code>"no auth"</code>.</li>
+<li><b>R12</b> — <code>newbieTask: false</code> is not an error: hide the Missions entry and page. Call the API before you show the entry.</li>
+<li><b>R13</b> — Render <code>tasks[]</code> exactly as returned — order and count. Never hard-code three cards: a card can be missing for one customer and present for another.</li>
+<li><b>R14</b> — Use <code>serverTime</code> (not the device clock) as the base of the countdown — tick locally, re-sync on every call — and show dates in <code>program.tzMinutes</code>.</li>
+<li><b>R15</b> — Coins are not instant: after sign-up, KYC approval or the first deposit the card turns <code>processing</code>, then <code>done</code> — or <code>not_eligible</code> if the checks fail — usually within a few minutes. Re-call the API when the page opens or on pull-to-refresh — this API never pushes.</li>
 </ul>
 </div>
 
 <!-- ============================= 中文 ============================= -->
 <div data-l="zh">
 
-<h2 class="sec" data-sec="auth">3. 鉴权、请求头、信封</h2>
-<h3>3.1 Base URL</h3>
+<h2 class="sec" data-sec="auth">4. 鉴权、请求头、信封</h2>
+<h3>4.1 Base URL</h3>
 <div class="tablewrap"><table>
 <tr><th>环境</th><th><code>{BASE}</code></th></tr>
 <tr><td>UAT</td><td><code>https://hsb.gwtrader.net</code></td></tr>
 <tr><td>生产</td><td><code>https://apiv1.gwtrader.net</code></td></tr>
 </table></div>
 <p>路径前缀：<b><code>{BASE}/pointSys/app/point/...</code></b> —— 所有积分接口都用这个。</p>
-<h3>3.2 鉴权（与你们现有 HSB 调用一致）</h3>
+<h3>4.2 鉴权（与你们现有 HSB 调用一致）</h3>
 <ul>
 <li>用你们现有的 <code>signin</code> 登录；保留 <code>clientId</code>、<code>token</code>（JWT）及其有效期。</li>
 <li>必需请求头：
@@ -492,31 +594,33 @@ main{transition:margin-right .22s ease}
   <li><code>Content-Type: application/json</code>。</li>
   </ul></li>
 <li>始终把 <code>clientId</code> 放在 <b>请求体</b>（不要依赖 <code>x-client-id</code> 头）。</li>
-<li>请求体 <code>clientId</code> 必须与 token 同一客户；错误 / 过期 / 不匹配的 token → HTTP 401 code <code>9</code>（§4）。</li>
+<li>请求体 <code>clientId</code> 必须与 token 同一客户；错误 / 过期 / 不匹配的 token → HTTP 401 code <code>9</code>（§5）。</li>
 </ul>
-<h3>3.3 请求体（通用）</h3>
-<p>每个请求都是 <b>POST</b>，JSON 体至少含 <code>clientId</code>（数字；游客用 <code>0</code> 或不传）与 <code>timestamp</code>（当前时间，<b>秒</b>）；各接口再加自己的字段（见 §1–§2 的面板）：</p>
+<h3>4.3 请求体（通用）</h3>
+<p>每个请求都是 <b>POST</b>，JSON 体至少含 <code>clientId</code>（数字；游客用 <code>0</code> 或不传）与 <code>timestamp</code>（当前时间，<b>秒</b>）；各接口再加自己的字段（见 §1–§3 的面板）：</p>
 <pre class="codeblk"><code>{ "clientId": 7209001, "timestamp": 1764000000 }</code></pre>
-<h3>3.4 响应信封</h3>
+<h3>4.4 响应信封</h3>
 <pre class="codeblk"><code>{ "success": true, "code": 200, "message": "", "result": { ... }, "timestamp": 1764000000 }</code></pre>
-<p>成功：<code>success = true</code>，<code>code = 200</code>，数据在 <code>result</code>。失败：<code>success = false</code>，带 <code>code</code> 与 <code>message</code>（§4）。</p>
+<p>成功：<code>success = true</code>，<code>code = 200</code>，数据在 <code>result</code>。失败：<code>success = false</code>，带 <code>code</code> 与 <code>message</code>（§5）。</p>
 
-<h2 class="sec" data-sec="errors">4. 错误</h2>
-<h3>4.1 安全规则</h3>
+<h2 class="sec" data-sec="errors">5. 错误</h2>
+<h3>5.1 安全规则</h3>
 <ul>
 <li><b>业务错误</b> —— <code>code = 500</code>，固定英文 <code>message</code> key（如 <code>ERROR_USER_BLACKLISTED</code>）。按 <b>message key</b> 分支。</li>
 <li><b>平台 / 参数错误</b> —— 数字 <code>code</code>（<code>4001</code>、<code>160</code>、<code>10</code>、<code>9</code>、<code>8</code>…），<code>message</code> 随 <code>language</code> 头变化。按 <b>code</b> 分支，绝不按文本。纯短语（"no auth"、"too many requests…"、<code>ERROR_EMPTY_AUTH</code>）→ 通用。</li>
 <li>只有 <b>HTTP 401（code <code>9</code>）</b>是真正 token 失败 → 重新登录。登录型接口<b>缺</b> token → HTTP 200 <b>"no auth"</b> → 去登录。其余失败都是 HTTP 200。</li>
 <li>默认：「请稍后重试」，除非命中下面的 key / code。</li>
 </ul>
-<h3>4.2 业务错误（code 500 —— 按 message key 分支）</h3>
+<h3>5.2 业务错误（code 500 —— 按 message key 分支）</h3>
 <div class="tablewrap"><table>
 <tr><th>message key</th><th>接口</th><th>含义</th><th>你们的 App</th></tr>
 <tr><td><code>ERROR_USER_BLACKLISTED</code></td><td>redeem/session</td><td>该客户被禁止兑换</td><td>「不符合兑换条件」</td></tr>
 <tr><td><code>ERROR_TADA_UNAVAILABLE</code></td><td>redeem/session, order/detail</td><td>TADA 无响应</td><td>「服务繁忙，请稍后重试」</td></tr>
 <tr><td><code>ERROR_ORDER_NOT_FOUND</code></td><td>order/detail</td><td>无此订单</td><td>「订单不存在」</td></tr>
+<tr><td><code>ERROR_CLIENT_ID_NOT_EXIST</code></td><td>newbieTask/get</td><td>该 clientId 无客户资料</td><td>隐藏新手任务（等同 <code>newbieTask: false</code>）</td></tr>
+<tr><td><code>ERROR_PARAMETER</code></td><td>guest/newbieTask/get</td><td>缺少或为空的 <code>clientGroup</code>（此处 code 为 <code>500</code>，不是 <code>10</code>）</td><td>修正请求：传 <code>"smarthsb_client"</code></td></tr>
 </table></div>
-<h3>4.3 平台 / 参数错误（按 code 分支）</h3>
+<h3>5.3 平台 / 参数错误（按 code 分支）</h3>
 <div class="tablewrap"><table>
 <tr><th>code / 信号</th><th>含义</th><th>你们的 App</th></tr>
 <tr><td>HTTP 401, code <code>9</code></td><td>token 错误 / 过期 / 非该客户</td><td>重新登录</td></tr>
@@ -528,7 +632,7 @@ main{transition:margin-right .22s ease}
 <tr><td><code>ERROR_EMPTY_AUTH</code> / "too many requests…" / "API not open yet"</td><td>无 app key / 被限流 / 接口未开放</td><td>通用「请稍后重试」</td></tr>
 </table></div>
 
-<h2 class="sec" data-sec="rules">5. 易错点</h2>
+<h2 class="sec" data-sec="rules">6. 易错点</h2>
 <ul>
 <li><b>R1</b> —— 每个接口都是 <b>POST</b>；非 POST 返回 code <code>160</code>。</li>
 <li><b>R2</b> —— <code>timestamp</code> 用 <b>秒</b>（否则 code <code>8</code>）。</li>
@@ -540,6 +644,11 @@ main{transition:margin-right .22s ease}
 <li><b>R8</b> —— WebView 关闭后，从服务端重新读取余额与订单。</li>
 <li><b>R9</b> —— 游客（<code>clientId: 0</code>）不能调 <code>redeem/session</code>。</li>
 <li><b>R10</b> —— 发送 <code>x-auth-key</code>（或 <code>x-altcha-key</code>）。两者都缺 → <code>ERROR_EMPTY_AUTH</code>。</li>
+<li><b>R11</b> —— 游客新手任务：<code>clientId: 0</code> + <code>clientGroup: "smarthsb_client"</code>，不带 token。缺 group → <code>ERROR_PARAMETER</code>；<code>clientId</code> &gt; 0 却无 token → <code>"no auth"</code>。</li>
+<li><b>R12</b> —— <code>newbieTask: false</code> 不是错误：隐藏新手任务入口与页面。显示入口前先调接口。</li>
+<li><b>R13</b> —— 按返回的 <code>tasks[]</code> 原样渲染（顺序与数量）。不要写死三张卡：同一张卡可能对某客户缺失、对另一客户存在。</li>
+<li><b>R14</b> —— 倒计时以 <code>serverTime</code> 为基准（不用设备时间）—— 本地计时，每次调用重新校准，日期按 <code>program.tzMinutes</code> 显示。</li>
+<li><b>R15</b> —— Coin 不是即时到账：注册、KYC 审核通过或首次入金后，卡片先变 <code>processing</code>，通常几分钟内变 <code>done</code>（未通过校验则变 <code>not_eligible</code>）。页面打开或下拉刷新时重新调接口 —— 此接口不会推送。</li>
 </ul>
 
 </div>
@@ -575,14 +684,28 @@ main{transition:margin-right .22s ease}
     <div class="flowhint"><span data-l="en"><b>Tap here →</b> tapping an order row on screen 2 opens screen 2.1 (call <code>order/detail</code> with its <code>orderReference</code> / <code>orderNumber</code>).</span><span data-l="zh"><b>点这里 →</b> 在屏幕 2 点一条订单即进入屏幕 2.1（用其 <code>orderReference</code> / <code>orderNumber</code> 调 <code>order/detail</code>）。</span></div>
   </div>
 </div>
+<div class="flowmodal" id="flowMissions" hidden>
+  <div class="flowback" data-close></div>
+  <div class="flowbox" role="dialog" aria-modal="true" aria-label="How to visit Missions">
+    <button class="flowx" type="button" data-close aria-label="Close">&times;</button>
+    <div class="flowtitle"><span data-l="en">How to visit Missions</span><span data-l="zh">如何进入新手任务</span></div>
+    <div class="flowsub"><span data-l="en">A “Missions” entry on the Rewards home opens the Missions screen. Show the entry only when <code>newbieTask</code> is <code>true</code>.</span><span data-l="zh">积分商城首页的“新手任务”入口打开任务页。仅当 <code>newbieTask</code> 为 <code>true</code> 时显示入口。</span></div>
+    <div class="flowstage">
+      <div class="flowcol"><div class="flowcap"><span data-l="en">Screen 1 · Rewards home</span><span data-l="zh">屏幕 1 · 积分商城首页</span></div><div class="miniphone" id="fm-s1"></div></div>
+      <div class="flowcol"><div class="flowcap"><span data-l="en">Screen 3 · Missions</span><span data-l="zh">屏幕 3 · 新手任务</span></div><div class="miniphone" id="fm-s3"></div></div>
+      <svg class="flowarrow"></svg>
+    </div>
+    <div class="flowhint"><span data-l="en"><b>Tap here →</b> tapping “Missions” on screen 1 opens screen 3. Call <code>newbieTask/get</code> (or <code>guest/newbieTask/get</code> before login) when the home loads to decide whether to show the entry, and again when screen 3 opens.</span><span data-l="zh"><b>点这里 →</b> 在屏幕 1 点“新手任务”即进入屏幕 3。首页加载时调 <code>newbieTask/get</code>（登录前用 <code>guest/newbieTask/get</code>）决定是否显示入口；进入屏幕 3 时再调一次。</span></div>
+  </div>
+</div>
 </main>
 
 <script>
 (function(){
   var m = document.querySelector('main');
-  function setLang(l){ m.dataset.lang = l; try{ localStorage.setItem('mitradeGuideLang', l); }catch(e){} }
+  function setLang(l){ m.dataset.lang = l; try{ localStorage.setItem('smarthsbGuideLang', l); }catch(e){} }
   document.querySelectorAll('.langsw button').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.dataset.set); }); });
-  var saved; try{ saved = localStorage.getItem('mitradeGuideLang'); }catch(e){}
+  var saved; try{ saved = localStorage.getItem('smarthsbGuideLang'); }catch(e){}
   var q = new URLSearchParams(location.search).get('lang');
   setLang(q==='en'||q==='zh' ? q : (saved==='en'||saved==='zh' ? saved : 'en'));
 
@@ -731,7 +854,7 @@ main{transition:margin-right .22s ease}
     if(d.note) h+='<p class="lede" style="font-size:12.5px;margin-top:12px">'+t(d.note[0],d.note[1])+'</p>';
     return h;
   }
-  function renderDetails(){ ['catalog','getPoint','redeem','orders','orderdetail'].forEach(function(a){ var el=document.getElementById('detail-'+a); if(el) el.innerHTML=detailHTML(a); }); }
+  function renderDetails(){ ['catalog','getPoint','redeem','orders','orderdetail','newbie','guestm'].forEach(function(a){ var el=document.getElementById('detail-'+a); if(el) el.innerHTML=detailHTML(a); }); }
 
   // ---- generic story tabs (scoped per wireframe) ----
   function initTabs(root, def, onstory){
@@ -806,6 +929,8 @@ main{transition:margin-right .22s ease}
     if(a1) a1.innerHTML=miniHome(); if(a2) a2.innerHTML=miniOrders(false);
     var b1=document.getElementById('fd-s2'), b2=document.getElementById('fd-s21');
     if(b1) b1.innerHTML=miniOrders(true); if(b2) b2.innerHTML=miniDetail();
+    var c1=document.getElementById('fm-s1'), c3=document.getElementById('fm-s3');
+    if(c1) c1.innerHTML=miniHomeM(); if(c3) c3.innerHTML=miniMissions();
   }
   function drawArrow(mo){
     var stage=mo.querySelector('.flowstage'), svg=mo.querySelector('.flowarrow');
@@ -834,14 +959,139 @@ main{transition:margin-right .22s ease}
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeFlow(); });
   window.addEventListener('resize', function(){ if(openModal) drawArrow(openModal); });
 
+  // ---- §3 Newbie Missions ----
+  var NB = { state:'processing' };
+  var NB_PROG = { taskId:61021, periodFrom:"2026-12-01T00:00:00Z", periodTo:"2027-03-01T00:00:00Z", tzMinutes:420, pointExpirationWindow:60, ended:false, termsUrl:"https://…/newbie-terms.pdf" };
+  var NB_LABEL = { signup:['Sign up','注册'], kyc:['Pass KYC verification','KYC 审核通过'], ftd:['Make your first deposit','首次入金'] };
+  var NB_CTA = { kyc:['Verify','去认证'], ftd:['Deposit','去入金'] };
+  var NB_ICON = { signup:'👤', kyc:'🪪', ftd:'💳' };
+  var NB_ST = { processing:['Processing','处理中'], done:['Received','已获得'], not_eligible:['Not eligible','不符合资格'], expired:['Expired','已过期'] };
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function nbTask(ev, st, pt){
+    var o = { eventType:ev, status:st, point:pt, issueTime:null, pointExpirationTime:null };
+    if(st==='done'){ o.issueTime = ev==='signup' ? "2026-12-05T02:10:00Z" : "2026-12-06T08:30:00Z"; o.pointExpirationTime = ev==='signup' ? "2027-02-03T16:59:59Z" : "2027-02-04T16:59:59Z"; }
+    return o;
+  }
+  function nbResult(story, st){
+    var prog = JSON.parse(JSON.stringify(NB_PROG)), tasks, server = "2026-12-07T03:00:00Z";
+    if(story==='guestm') tasks = [nbTask('signup','todo',3000), nbTask('kyc','todo',3000), nbTask('ftd','todo',4000)];
+    else if(story==='states' && st==='ended'){ prog.ended = true; server = "2027-03-03T03:00:00Z"; tasks = [nbTask('signup','done',3000), nbTask('kyc','expired',3000), nbTask('ftd','expired',4000)]; }
+    else if(story==='states') tasks = [nbTask('signup','done',3000), nbTask('kyc',st,3000), nbTask('ftd','todo',4000)];
+    else tasks = [nbTask('signup','done',3000), nbTask('kyc','processing',3000), nbTask('ftd','todo',4000)];
+    var total = 0, earned = 0;
+    tasks.forEach(function(x){ total += x.point; if(x.status==='done') earned += x.point; });
+    return { newbieTask:true, serverTime:server, program:prog, totalPoint:total, earnedPoint:earned, tasks:tasks };
+  }
+  function nbDate(iso, tz){
+    var d = new Date(Date.parse(iso) + tz*60000);
+    return m.dataset.lang==='zh' ? d.getUTCFullYear()+'年'+(d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日' : d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear();
+  }
+  function nbLeft(r){
+    var ms = Date.parse(r.program.periodTo) - Date.parse(r.serverTime);
+    var dd = Math.floor(ms/86400000), hh = Math.floor(ms%86400000/3600000);
+    return t('Ends in '+dd+'d '+hh+'h', '剩余 '+dd+' 天 '+hh+' 小时');
+  }
+  function mk(n, s, style){ return '<span class="mark" data-s="'+s+'"'+(style?' style="'+style+'"':'')+'>'+n+'</span>'; }
+  function renderMissions(){
+    var s3 = document.getElementById('s3'), ph = document.getElementById('nbphone'); if(!s3||!ph) return;
+    var story = s3.dataset.story, guest = story==='guestm', r = nbResult(story, NB.state), p = r.program;
+    var h = '<div class="statusbar"><span>9:41</span><span>● ● ▮</span></div>';
+    h += '<div class="phead"><span class="t">'+t('Missions','新手任务')+'</span>'+(p.termsUrl ? '<button class="tnc" type="button">T&amp;C'+mk(3,'missions')+'</button>' : '')+'</div>';
+    h += '<div class="nbhero"><div class="nbsum"><span class="coin"></span>'+
+      (guest ? t('Earn up to '+fmt(r.totalPoint)+' coins','最多可得 '+fmt(r.totalPoint)+' Coin')+mk(8,'guestm')
+             : fmt(r.earnedPoint)+' / '+fmt(r.totalPoint)+' '+t('coins earned','Coin 已获得')+mk(1,'missions'))+'</div>';
+    h += '<div class="nbbar"><i style="width:'+Math.round(100*r.earnedPoint/r.totalPoint)+'%"></i></div>';
+    h += '<div class="nbmeta"><span>'+(p.ended ? '<b class="nbended">'+t('Campaign ended','活动已结束')+'</b>' : nbLeft(r))+mk(2,'missions')+'</span>'+
+         '<span>'+t('Coins valid '+p.pointExpirationWindow+' days','Coin 有效 '+p.pointExpirationWindow+' 天')+mk(7,'missions')+'</span></div></div>';
+    r.tasks.forEach(function(x){
+      var dim = x.status==='not_eligible' || x.status==='expired';
+      var focus = story==='states' && x.eventType==='kyc';
+      var right;
+      if(x.status==='todo'){
+        var cta = guest ? (x.eventType==='signup' ? t('Sign up','去注册') : t('Log in','去登录')) : t(NB_CTA[x.eventType][0], NB_CTA[x.eventType][1]);
+        right = '<button class="nbtn" type="button">'+cta+'</button>'+(x.eventType==='ftd' ? mk(5,'missions') : '');
+      } else right = '<span class="nst '+x.status+'">'+t(NB_ST[x.status][0], NB_ST[x.status][1])+'</span>';
+      var sub = x.status==='done' ? '<div class="nsub">'+t('Expires ','过期：')+nbDate(x.pointExpirationTime, p.tzMinutes)+(x.eventType==='signup' ? mk(6,'missions') : '')+'</div>' : '';
+      h += '<div class="ncard'+(dim?' dim':'')+(focus?' focus':'')+'"><div class="nicon">'+NB_ICON[x.eventType]+'</div>'+
+           '<div class="nmid"><div class="ntitle">'+t(NB_LABEL[x.eventType][0], NB_LABEL[x.eventType][1])+(x.eventType==='signup' ? mk(4,'missions') : '')+'</div>'+
+           '<div class="npts"><span class="coin"></span>+'+fmt(x.point)+'</div>'+sub+'</div>'+
+           '<div class="nright">'+right+'</div></div>';
+    });
+    if(guest) h += '<div class="nguest">'+t('Log in to see your progress','登录查看你的进度')+'</div>';
+    ph.innerHTML = h;
+    document.querySelectorAll('#nbseg button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.st===NB.state)); });
+  }
+  function nbStateTable(){
+    var el = document.getElementById('nbstatetbl'); if(!el) return;
+    var rows = [
+      ['todo', 'Mission not done yet.', '尚未完成。', 'Button to your own KYC / deposit screen. Guest: sign-up / login.', '按钮跳到你们自己的 KYC / 入金页面。游客：注册 / 登录。'],
+      ['processing', 'The event reached the backend and is being checked; usually within a few minutes it becomes done (or not_eligible).', '后端已收到事件，校验中；通常几分钟内变为 done（或 not_eligible）。', '"Processing" badge, no button.', '「处理中」标签，无按钮。'],
+      ['done', 'Coins credited.', 'Coin 已发放。', '"Received" badge + expiry from <code>pointExpirationTime</code>.', '「已获得」标签 + 按 <code>pointExpirationTime</code> 显示过期日。'],
+      ['not_eligible', 'This customer cannot get this reward (e.g. the identity was already used for the new-user bonus).', '该客户不能领取此奖励（如身份信息已领过新手奖励）。', 'Dimmed card, "Not eligible", no button.', '置灰卡片，「不符合资格」，无按钮。'],
+      ['expired', 'The campaign ended before the mission was done.', '任务完成前活动已结束。', 'Dimmed card, "Expired", no button.', '置灰卡片，「已过期」，无按钮。'],
+      ['program.ended = true', 'Campaign over. The page stays up to 7 days after <code>periodTo</code>, then <code>newbieTask</code> turns <code>false</code>.', '活动已结束。页面在 <code>periodTo</code> 后最多保留 7 天，之后 <code>newbieTask</code> 变为 <code>false</code>。', '"Campaign ended" instead of the countdown; open missions come back as <code>expired</code>.', '以「活动已结束」替代倒计时；未完成的任务返回 <code>expired</code>。']
+    ];
+    el.innerHTML = '<div class="tablewrap"><table><tr><th>'+t('Value','取值')+'</th><th>'+t('Meaning','含义')+'</th><th>'+t('Card','卡片')+'</th></tr>'+
+      rows.map(function(r){ return '<tr><td><code>'+r[0]+'</code></td><td>'+t(r[1],r[2])+'</td><td>'+t(r[3],r[4])+'</td></tr>'; }).join('')+'</table></div>'+
+      '<p class="lede" style="font-size:12.5px;margin-top:10px">'+t('A mission that is not in <code>tasks[]</code> is not shown — e.g. a mission the operator switched off, or a sign-up made before the campaign started. Draw exactly the cards returned.','<code>tasks[]</code> 中没有的任务不显示 —— 例如运营关闭的任务，或活动开始前已完成的注册。只画返回的卡片。')+'</p>';
+  }
+  API_DETAILS.newbie = { ep:'POST /app/point/newbieTask/get',
+    reqObj:{ clientId:7209001, timestamp:1764000000 },
+    reqC:['// logged-in only — token in the Authorization header','// 仅限已登录 —— token 放在 Authorization 头'],
+    respObj:{ success:true, code:200, message:"", result:nbResult('missions') },
+    req:[['clientId','number','the logged-in client','已登录客户'],['timestamp','number','current time in seconds','当前时间（秒）']],
+    resp:[['result.newbieTask','bool','false → hide the entry and page; no other field is returned','false → 隐藏入口与页面；不返回其他字段'],
+      ['result.serverTime','string','server now, ISO-8601 UTC — use for the countdown','服务器当前时间，ISO-8601 UTC —— 用于倒计时'],
+      ['result.program.periodFrom','string','campaign start, ISO-8601 UTC','活动开始，ISO-8601 UTC'],
+      ['result.program.periodTo','string','campaign end, ISO-8601 UTC','活动结束，ISO-8601 UTC'],
+      ['result.program.tzMinutes','number','display timezone offset in minutes (420 = GMT+7)','显示时区偏移（分钟，420 = GMT+7）'],
+      ['result.program.pointExpirationWindow','number','days the coins stay valid after credit','Coin 发放后有效天数'],
+      ['result.program.ended','bool','campaign over (shown up to 7 days after periodTo)','活动已结束（periodTo 后最多显示 7 天）'],
+      ['result.program.termsUrl','string/null','T&amp;C PDF URL; null = hide the link','条款 PDF URL；null = 隐藏链接'],
+      ['result.program.taskId','number','campaign id (logs / support)','活动 id（日志 / 客服）'],
+      ['result.totalPoint','number','sum of point over tasks[]','tasks[] 的 point 之和'],
+      ['result.earnedPoint','number','sum of point over done tasks','done 任务的 point 之和'],
+      ['result.tasks[].eventType','string','signup / kyc / ftd','signup / kyc / ftd'],
+      ['result.tasks[].status','string','todo / processing / done / not_eligible / expired','todo / processing / done / not_eligible / expired'],
+      ['result.tasks[].point','number','coins for this mission','该任务的 Coin'],
+      ['result.tasks[].issueTime','string/null','credit time (done only)','发放时间（仅 done）'],
+      ['result.tasks[].pointExpirationTime','string/null','coin expiry (done only)','Coin 过期时间（仅 done）']],
+    errors:[['ERROR_CLIENT_ID_NOT_EXIST','no customer profile for clientId — hide Missions','该 clientId 无客户资料 —— 隐藏新手任务'],['"no auth"','no token — log in','缺 token —— 去登录'],['9 (HTTP 401)','token wrong / expired / not this client — re-login','token 错误 / 过期 / 非该客户 —— 重新登录']],
+    note:['No missions: result is just { "newbieTask": false }.','无任务：result 仅为 { "newbieTask": false }。'] };
+  API_DETAILS.guestm = { ep:'POST /app/point/guest/newbieTask/get',
+    reqObj:{ clientId:0, timestamp:1764000000, clientGroup:"smarthsb_client" },
+    reqC:['// guest: no token, x-auth-key only','// 游客：不带 token，只需 x-auth-key'],
+    respObj:{ success:true, code:200, message:"", result:nbResult('guestm') },
+    req:[['clientId','number','always 0 for a guest','游客固定为 0'],['timestamp','number','current time in seconds','当前时间（秒）'],['clientGroup','string · required','"smarthsb_client"','"smarthsb_client"']],
+    resp:[['result','object','same fields as newbieTask/get; cards todo while the campaign runs (expired after), earnedPoint 0, issueTime / pointExpirationTime null','字段同 newbieTask/get；活动进行中卡片为 todo（结束后为 expired），earnedPoint 为 0，issueTime / pointExpirationTime 为 null']],
+    errors:[['ERROR_PARAMETER','clientGroup missing or empty (code 500)','clientGroup 缺失或为空（code 500）'],['"no auth"','clientId &gt; 0 without a token — send 0','clientId &gt; 0 却无 token —— 传 0']],
+    note:['A group with no running campaign returns { "newbieTask": false } — not an error.','没有进行中活动的客户组返回 { "newbieTask": false } —— 非错误。'] };
+  function miniHomeM(){
+    return '<div class="mstatus"><span>9:41</span><span>● ● ▮</span></div>'+
+      '<div class="mhead"><b>'+t('Rewards','积分商城')+'</b><span class="mbal"><span class="coin"></span>15,000</span></div>'+
+      '<div class="mmis"><span>'+t('Redemption History','兑换记录')+'</span><span class="flowsrc">'+t('Missions','新手任务')+'</span></div>'+
+      '<div class="mgrid">'+rewards.slice(0,4).map(function(g){ return '<div class="mcard"><div class="mimg">'+esc(g.img)+'</div><div class="mnm">'+esc(g.name)+'</div></div>'; }).join('')+'</div>';
+  }
+  function miniMissions(){
+    var r = nbResult('missions'), pill = { done:'st-completed', processing:'st-process' };
+    return '<div class="mstatus"><span>9:41</span><span>● ● ▮</span></div>'+
+      '<div class="mhead"><b>'+t('Missions','新手任务')+'</b></div>'+
+      '<div class="mnb">'+fmt(r.earnedPoint)+' / '+fmt(r.totalPoint)+'<div class="mnbbar"><i></i></div></div>'+
+      r.tasks.map(function(x){ return '<div class="mnrow"><span>'+t(NB_LABEL[x.eventType][0], NB_LABEL[x.eventType][1])+'</span>'+
+        (x.status==='todo' ? '<span class="stpill st-new">'+t(NB_CTA[x.eventType][0], NB_CTA[x.eventType][1])+'</span>' : '<span class="stpill '+pill[x.status]+'">'+t(NB_ST[x.status][0], NB_ST[x.status][1])+'</span>')+'</div>'; }).join('');
+  }
+  document.querySelectorAll('#nbseg button').forEach(function(b){ b.addEventListener('click', function(){ NB.state = b.dataset.st; renderMissions(); }); });
+
   // ---- init ----
   initTabs(document.getElementById('s1'),'catalog');
   initTabs(document.getElementById('s2'),'orders',s2title);
+  initTabs(document.getElementById('s3'),'missions',renderMissions);
+  nbStateTable();
   renderOrders();
   renderDetails();
   buildFlows();
   document.querySelectorAll('pre.codeblk > code').forEach(function(c){ c.innerHTML = hl(c.textContent); });
-  document.querySelectorAll('.langsw button').forEach(function(b){ b.addEventListener('click', function(){ renderDetails(); renderOrders(); buildFlows(); var s2=document.getElementById('s2'); if(s2) s2title(s2.dataset.story); if(openModal) requestAnimationFrame(function(){ drawArrow(openModal); }); }); });
+  document.querySelectorAll('.langsw button').forEach(function(b){ b.addEventListener('click', function(){ renderDetails(); renderOrders(); renderMissions(); nbStateTable(); buildFlows(); var s2=document.getElementById('s2'); if(s2) s2title(s2.dataset.story); if(openModal) requestAnimationFrame(function(){ drawArrow(openModal); }); }); });
 })();
 </script>
 
